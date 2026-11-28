@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CobbMeasure Pro Edu</title>
+<meta name="theme-color" content="#0f2f6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cobb Edu">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, precise — a teaching instrument, not a toy
+   IDEA: a radiograph light box beside a clinician's worksheet
+   PICTURE: the film itself — a simulated PA spine radiograph the student measures on
+   COLOUR and TYPE: film black viewer, white worksheet, deep Mahidol-like blue accent; IBM Plex Sans Thai
+   LAYOUT: viewer left (the picture), worksheet panel right; stacks on phones with a one-row tool strip */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0b0f12);--panel:light-dark(#ffffff,#141a1f);--soft:light-dark(#f3f6f9,#1b2228);--ink:light-dark(#0f1a22,#e6ebee);--mute:light-dark(#5a6770,#94a2aa);--line:light-dark(#dbe1e6,#283037);--acc:light-dark(#1d4fa3,#8db2ff);--accInk:light-dark(#ffffff,#0b1220);--accSoft:light-dark(#e7eefb,#1a2943);--ok:light-dark(#0d7a3c,#4ade80);--warn:light-dark(#9a5b00,#fbbf24);--bad:light-dark(#b42318,#f87171);--up:#38bdf8;--lo:#f472b6;--film:#07090b;--chrome:#0f1419;--chip:#1a2229;--chipLine:#2b363f;--chipInk:#dbe3e8;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai","IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;gap:10px 16px;align-items:center;padding:calc(8px + var(--sat)) calc(16px + var(--sar)) 8px calc(16px + var(--sal));background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;gap:10px;align-items:center;flex:none}
+.brand h1{font-size:18px;line-height:1.1;margin:0;font-weight:700;white-space:nowrap}
+.brand p{margin:0;font-size:12px;color:var(--mute);white-space:nowrap}
+nav{display:flex;gap:2px;padding:3px;background:var(--soft);border-radius:12px;overflow-x:auto;scrollbar-width:none;margin-inline-start:auto}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;background:none;border-radius:9px;min-height:38px;padding:0 12px;font-size:14.5px;color:var(--mute);font-weight:500;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-current=true]{background:var(--panel);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.navsep{flex:none;width:1px;height:22px;background:var(--line);align-self:center;margin:0 4px}
+.hbtn{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:40px;padding:0 12px;font-size:14px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+#installBtn{display:none;background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;margin:12px 0}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 410px;height:calc(100dvh - 57px - var(--sat));min-height:560px}
+.viewer{display:flex;flex-direction:column;background:var(--film);min-height:0}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px calc(8px + var(--sar)) 8px calc(8px + var(--sal));background:var(--chrome);border-bottom:1px solid #1f272e;align-items:stretch}
+.tg{display:flex;gap:4px;align-items:center;padding-inline-end:8px;border-inline-end:1px solid #243039;flex:none}
+.tg:last-child{border:0}
+.tg>small{display:none}
+.tb{display:inline-flex;align-items:center;gap:6px;background:var(--chip);color:var(--chipInk);border:1px solid var(--chipLine);min-height:40px;padding:0 10px;border-radius:9px;font-size:13.5px;white-space:nowrap}
+.tb:hover{border-color:#566874}
+.tb[aria-pressed=true]{background:#e9eef1;color:#0b0f12;border-color:#e9eef1}
+.tb .sw{width:12px;height:3px;border-radius:2px}
+.cw{position:relative;flex:1;min-height:0;overflow:hidden}
+.cw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.cw canvas.pan{cursor:grab}
+.fl{position:absolute;display:flex;gap:6px;z-index:2}
+.fl.tr{top:10px;right:10px}.fl.br{right:10px;bottom:10px;flex-direction:column}
+.fb{width:44px;height:44px;display:grid;place-items:center;background:rgba(20,27,33,.86);color:#e6edf1;border:1px solid #33414b;border-radius:12px;backdrop-filter:blur(6px)}
+.fb:hover{border-color:#6b7f8c}
+.fb[aria-pressed=true]{background:#e9eef1;color:#0b0f12}
+.pop{position:absolute;top:60px;right:10px;z-index:3;background:rgba(20,27,33,.96);border:1px solid #33414b;border-radius:14px;padding:14px;width:250px;color:#dbe3e8;display:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.pop.on{display:block}
+.pop label{display:flex;flex-direction:column;gap:4px;font-size:13px;margin-bottom:10px;color:#aab8c2}
+.pop input[type=range]{width:100%;accent-color:#8db2ff}
+.pop .row{display:flex;gap:6px;flex-wrap:wrap}
+#hint{position:absolute;left:10px;bottom:10px;right:66px;pointer-events:none;color:#cfd8de;font-size:13px;background:rgba(7,9,11,.74);padding:6px 10px;border-radius:9px;width:max-content;max-width:calc(100% - 76px)}
+aside{overflow:auto;padding:18px 18px calc(18px + var(--sab));background:var(--panel);border-left:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.work.wide{grid-template-columns:1fr;height:auto;min-height:0}
+.work.wide .viewer{display:none}
+.work.wide aside{border:0;padding:clamp(20px,4vw,48px) max(5vw,16px) calc(40px + var(--sab));max-width:1180px;margin:0 auto;width:100%;background:none}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px;text-wrap:balance}
+h3{font-size:16px;margin:20px 0 8px}
+p{margin:0 0 10px}
+.note{font-size:13px;color:var(--mute)}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:44px;padding:0 14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
+.btn.sm{min-height:38px;padding:0 11px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);margin-bottom:8px}
+select,input[type=text],input[type=number]{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 10px;font-size:16px;color:var(--ink);width:100%}
+summary{min-height:40px;display:flex;align-items:center;gap:8px;list-style:none;font-weight:600}summary::-webkit-details-marker{display:none}summary::before{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}details[open]>summary::before{transform:rotate(45deg)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.big b{font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.big .lbl{font-size:14px;color:var(--mute)}
+.sev{font-size:14px;padding:2px 8px;border-radius:99px;background:var(--accSoft);color:var(--acc)}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0;font-size:14px}
+dl.kv dt{color:var(--mute)}dl.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.timer{font-variant-numeric:tabular-nums;font-weight:600}
+.casehead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.steps{display:flex;gap:4px;margin:6px 0 12px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--acc)}.steps i.dn{background:color-mix(in srgb,var(--acc) 45%,transparent)}
+.msg{border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+.msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.msg.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.msg.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.fbgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.fbgrid div{background:var(--panel);border-radius:10px;padding:10px;border:1px solid var(--line)}
+.fbgrid small{display:block;font-size:12px;color:var(--mute)}
+.fbgrid b{font-size:22px;font-variant-numeric:tabular-nums}
+.tilt{margin-top:10px;font-size:13px}
+.tilt .th{color:var(--mute);margin-bottom:6px}
+.tr{display:grid;grid-template-columns:34px minmax(0,1fr) 44px;gap:6px;align-items:center;height:18px;border-radius:4px}
+.tr i{position:relative;height:10px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.tr i b{position:absolute;top:0;height:100%;background:var(--mute);border-radius:2px;opacity:.55}
+.tr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.tr.ev{outline:2px solid var(--ok);outline-offset:-1px}
+.tr.ev i b{background:var(--ok);opacity:.9}
+.tr.mine span{font-weight:700;color:var(--lo)}
+.tr.apex span::after{content:" •";color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.libitem{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.libitem .t{flex:1}
+.libitem.cur .t{font-weight:700;color:var(--acc)}
+.bars .r{display:grid;grid-template-columns:90px minmax(0,1fr) 60px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bars .r i{height:16px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bars .r i b{display:block;height:100%;background:var(--acc)}
+.bars .r em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+.ovl.on{display:flex}
+.dlg{background:var(--panel);border-radius:14px;padding:20px;width:min(640px,100%);max-height:90vh;overflow:auto}
+.dlg textarea{width:100%;height:240px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--soft);color:var(--ink)}
+.disc{font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.about h2{font-size:clamp(28px,4vw,40px);line-height:1.08;text-wrap:balance;max-width:20ch}
+.about ol li,.about ul li{margin-bottom:6px}
+@media(max-width:900px){.work{grid-template-columns:1fr;height:auto}.viewer{height:68dvh;min-height:420px}aside{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:1180px){.tb .tl{display:none}}
+@media(max-width:720px){header{flex-wrap:wrap;padding-inline:calc(10px + var(--sal)) calc(10px + var(--sar))}.brand{flex:1}.brand h1{font-size:16px}.brand p{display:none}nav{order:3;width:100%;margin:0}#installBtn span{display:none}.hbtn{padding:0 10px}.tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tools::-webkit-scrollbar{display:none}.tb .tl{display:none}.tb{padding:0 11px}.fbgrid{grid-template-columns:1fr 1fr}table{font-size:13px}#hint{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.msg{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(3px)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1d4fa3"/><path d="M17 5c-5 4 5 8 0 12s5 8 0 12" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M9 10l9-2M10 25l9 2" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>
+    <div><h1>CobbMeasure Pro <span style="font-weight:500">Edu</span></h1><p data-th="ฝึกวัด Cobb angle แบบดั้งเดิม" data-en="Traditional Cobb angle training"></p></div>
+  </div>
+  <nav id="nav">
+    <button data-mode="learn" data-th="เรียนทีละขั้น" data-en="Learn"></button>
+    <button data-mode="practice" data-th="ฝึก + feedback" data-en="Practice"></button>
+    <button data-mode="real" data-th="วัดภาพจริง" data-en="Real film"></button>
+    <button data-mode="auto" data-th="Automate" data-en="Automate"></button>
+    <span class="navsep" aria-hidden="true"></span>
+    <button data-mode="test" data-th="ทดสอบ" data-en="Test"></button>
+    <button data-mode="instructor" data-th="อาจารย์" data-en="Instructor"></button>
+    <button data-mode="results" data-th="ผลลัพธ์" data-en="Results"></button>
+    <button data-mode="about" data-th="เกี่ยวกับ" data-en="About"></button>
+  </nav>
+  <button class="hbtn" id="installBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-th="ติดตั้ง" data-en="Install"></span></button>
+  <button class="hbtn" id="lang" aria-label="Language">TH · EN</button>
+</header>
+<main class="work" id="work">
+  <section class="viewer" aria-label="Radiograph viewer">
+    <div class="tools" id="tools" role="toolbar">
+      <div class="tg"><small>Cobb</small>
+        <button class="tb" data-tool="l1" title="Upper endplate line (UEV)"><span class="sw" style="background:var(--up)"></span><span>UEV</span><span class="tl">endplate</span></button>
+        <button class="tb" data-tool="l2" title="Lower endplate line (LEV)"><span class="sw" style="background:var(--lo)"></span><span>LEV</span><span class="tl">endplate</span></button>
+        <button class="tb" data-tool="q1" title="Perpendicular line from the UEV endplate line"><span class="sw" style="background:var(--up)"></span>⊥<span class="tl">UEV</span></button>
+        <button class="tb" data-tool="q2" title="Perpendicular line from the LEV endplate line"><span class="sw" style="background:var(--lo)"></span>⊥<span class="tl">LEV</span></button>
+      </div>
+      <div class="tg"><small data-th="เครื่องมือ" data-en="Instruments"></small>
+        <button class="tb" data-tool="prot" title="Protractor"><svg class="i" viewBox="0 0 24 24"><path d="M3 18a9 9 0 0 1 18 0zM12 18v-3M6.5 12.5l1.6 1.6M17.5 12.5l-1.6 1.6M12 9v1.6"/></svg><span class="tl">Protractor</span></button>
+        <button class="tb" data-tool="ruler" title="Ruler"><svg class="i" viewBox="0 0 24 24"><path d="M2 8h20v8H2zM6 8v3M10 8v4M14 8v3M18 8v4"/></svg><span class="tl">Ruler</span></button>
+        <button class="tb" data-v="snap" id="snapBtn" aria-pressed="true" title="Set square 90° (snap perpendiculars)"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V4l16 16zM4 15h5v5"/></svg><span class="tl">Set square 90°</span></button>
+      </div>
+      <div class="tg"><small>Landmarks</small>
+        <button class="tb" data-tool="apex" title="Apical vertebra"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/></svg><span class="tl">Apical vertebra</span></button>
+        <button class="tb" data-tool="c7" title="C7 centroid (C7 plumb line)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v14" stroke-dasharray="2 3"/></svg><span>C7</span></button>
+        <button class="tb" data-tool="s1" title="S1 midpoint (CSVL)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="19" r="2.5"/><path d="M12 2v14" stroke-dasharray="1 3"/></svg><span>S1</span></button>
+        <button class="tb" data-tool="pl" title="Pelvic level lines"><svg class="i" viewBox="0 0 24 24"><path d="M2 9h20M2 15h20"/></svg><span class="tl">Pelvic level</span></button>
+      </div>
+      <div class="tg">
+        <button class="tb" data-tool="cal" title="Calibration"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h18M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3M3 6v12M21 6v12"/></svg><span class="tl">Calibration</span></button>
+        <button class="tb" data-tool="pan" title="Pan"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M12 2 9 5M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg><span class="tl" data-th="เลื่อนภาพ" data-en="Pan"></span></button>
+      </div>
+    </div>
+    <div class="cw" id="cw"><canvas id="cv" aria-label="Spine radiograph"></canvas><div id="hint"></div>
+      <div class="fl tr">
+        <button class="fb" data-v="undo" aria-label="Undo" title="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button class="fb" data-v="clear" aria-label="Clear" title="Clear all marks"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+        <button class="fb" data-v="img" id="imgBtn" aria-label="Image settings" title="Image settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      </div>
+      <div class="pop" id="imgPop">
+        <label><span data-th="ความสว่าง" data-en="Brightness"></span><input type="range" id="br" min="50" max="170" value="100"></label>
+        <label><span data-th="คอนทราสต์" data-en="Contrast"></span><input type="range" id="ct" min="50" max="200" value="100"></label>
+        <div class="row"><button class="tb" data-v="inv" data-th="กลับสี" data-en="Invert"></button><button class="tb" data-v="flip" data-th="กลับซ้าย-ขวา" data-en="Flip L–R"></button><button class="tb" data-v="labels" id="labBtn" data-th="ชื่อระดับ" data-en="Level labels"></button><button class="tb" data-v="reset" data-th="รีเซ็ต" data-en="Reset"></button></div>
+      </div>
+      <div class="fl br">
+        <button class="fb" data-v="zin" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="fb" data-v="zout" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button class="fb" data-v="fit" aria-label="Fit" title="Fit"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+<div class="ovl" id="ovl"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const VERSION='2.1.0-edu';
+const rd=x=>(x==null||x===''||isNaN(x))?'':Math.round(x*10)/10;
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+
+/* ---------- state ---------- */
+const S={lang:LS.get('cmp_lang','th'),mode:'learn',tool:'pan',v:{s:1,ox:0,oy:0},flip:false,inv:false,br:100,ct:100,labels:true,showRef:false,showTilt:false,
+ cur:null,ann:null,ppm:null,start:0,fb:null,step:0,stepMsg:null,records:LS.get('cmp_records',[]),lib:LS.get('cmp_lib',null),code:LS.get('cmp_code',''),
+ snap:true,autoOn:false,realSaved:null,test:null,prac:{diff:'easy',pat:'any',src:'gen'},imported:[],incPrac:false,gen:{pat:'T',ang:25,set:'practice',q:'fair'}};
+const L=(th,en)=>S.lang==='th'?th:en;
+const blankAnn=()=>({pl:[],l1:null,l2:null,q1:null,q2:null,prot:null,ruler:null,read:'',sevSel:'',c7read:'',c7side:'',pelread:'',apex:null,c7:null,s1:null,il:[],cal:[],pend:null,uev:'',lev:''});
+S.ann=blankAnn();
+
+/* ---------- simulated spine model ---------- */
+const NAMES=['C5','C6','C7'];for(let i=1;i<=12;i++)NAMES.push('T'+i);for(let i=1;i<=5;i++)NAMES.push('L'+i);
+const LEVELS=NAMES.slice(3);
+const IMW=640,IMH=1100,PPM=1.6,CX=320;
+const BASE=(()=>{let y=60;const lv=[];for(const n of NAMES){const r=n[0],i=+n.slice(1);let h,g,w;if(r==='C'){h=24;g=7;w=40}else if(r==='T'){h=28+i;g=8;w=44+i*1.3}else{h=42+i*1.2;g=11;w=62+i*1.5}lv.push({name:n,y:y+h/2,h,w});y+=h+g}return{lv,s1y:y+4}})();
+const ix=n=>NAMES.indexOf(n);
+const PAT={T:{u:['T4','T5','T6'],l:['T11','T12','L1']},TL:{u:['T8','T9','T10'],l:['L2','L3']},L:{u:['T11','T12','L1'],l:['L4','L5']},DM:{u:['T4','T5','T6'],l:['T11','T12','L1'],l2:['L4','L5']}};
+const PATNAME={T:['Single thoracic curve','Single thoracic curve'],TL:['Single thoracolumbar curve','Single thoracolumbar curve'],L:['Single lumbar curve','Single lumbar curve'],DM:['Double major (thoracic + lumbar)','Double major (thoracic + lumbar)']};
+const DIFF={easy:{beta:.25,lean:1,q:'good',pel:1.5},medium:{beta:.45,lean:2.2,q:'fair',pel:2.5},hard:{beta:.6,lean:3.5,q:'poor',pel:4}};
+const patName=p=>PATNAME[p]?L(...PATNAME[p]):(p||'—');
+
+function genModel(p){
+  const r=rng(p.seed),pick=a=>a[Math.floor(r()*a.length)],P=PAT[p.pattern]||PAT.T,sg=r()<.5?-1:1;
+  const n=NAMES.length,iT1=3,iL5=n-1;
+  const ends=[[ix(pick(P.u)),p.target/2],[ix(pick(P.l)),-p.target/2]];
+  if(p.pattern==='DM')ends.push([ix(pick(P.l2)),(p.second||p.target*.8)-p.target/2]);
+  const b=p.beta??.4,e=new Array(n).fill(0),F=ends[0],Z=ends[ends.length-1];
+  for(let i=0;i<n;i++){
+    if(i<=F[0]){const k=Math.min(1,(F[0]-i)/Math.max(1,F[0]-iT1));e[i]=F[1]*(1-(1-b)*k)}
+    else if(i>=Z[0]){const k=Math.min(1,(i-Z[0])/Math.max(1,iL5-Z[0]));e[i]=Z[1]*(1-(1-b)*k)}
+    else for(let j=0;j<ends.length-1;j++){const[a,ea]=ends[j],[c,ec]=ends[j+1];if(i>=a&&i<=c){const t=(i-a)/(c-a);e[i]=ec+(ea-ec)*(1+Math.cos(Math.PI*t))/2}}
+    e[i]=sg*e[i]+(p.lean||0);
+  }
+  const lv=BASE.lv.map((v,i)=>({...v,e:e[i]})),sl=i=>-Math.tan(lv[i].e*Math.PI/180);
+  lv[n-1].x=CX-sl(n-1)*(BASE.s1y-lv[n-1].y);
+  for(let i=n-2;i>=0;i--)lv[i].x=lv[i+1].x-(sl(i)+sl(i+1))/2*(lv[i+1].y-lv[i].y);
+  const ext=[];for(let i=iT1;i<n;i++){if(i===iT1||i===n-1){ext.push(i);continue}const a=lv[i-1].e,c=lv[i].e,d=lv[i+1].e;if((c>=a&&c>d)||(c<=a&&c<d))ext.push(i)}
+  const curves=[];
+  for(let k=0;k<ext.length-1;k++){const u=ext[k],l=ext[k+1],cobb=Math.abs(lv[u].e-lv[l].e);if(cobb<5)continue;
+    let ap=u,best=-1,side=0;for(let i=u;i<=l;i++){const t=(lv[i].y-lv[u].y)/(lv[l].y-lv[u].y),xc=lv[u].x+t*(lv[l].x-lv[u].x),d=lv[i].x-xc;if(Math.abs(d)>best){best=Math.abs(d);ap=i;side=Math.sign(d)}}
+    const an=NAMES[ap],num=+an.slice(1),region=an[0]==='T'&&num<=11?'thoracic':(an==='T12'||an==='L1')?'thoracolumbar':'lumbar';
+    curves.push({u,l,cobb,apex:ap,side,region})}
+  const major=curves.reduce((a,c)=>!a||c.cobb>a.cobb?c:a,null);
+  return{lv,s1:{x:CX,y:BASE.s1y},pelvis:p.pelvis||0,curves,major,c7mm:(lv[2].x-CX)/PPM,q:p.quality||'fair',seed:p.seed};
+}
+function endLine(v,top){const ph=v.e*Math.PI/180,c=Math.cos(ph),s=Math.sin(ph),d=top?-v.h/2:v.h/2,mx=v.x-d*s,my=v.y+d*c,hw=v.w/2+6;return{p1:{x:mx-hw*c,y:my-hw*s},p2:{x:mx+hw*c,y:my+hw*s}}}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function renderPhantom(m){
+  const cv=document.createElement('canvas');cv.width=IMW;cv.height=IMH;const c=cv.getContext('2d'),r=rng(m.seed*7+3);
+  c.fillStyle='#0b0d0f';c.fillRect(0,0,IMW,IMH);
+  const tx=(m.lv[ix('T8')].x+CX)/2;let g=c.createRadialGradient(tx,520,60,tx,560,430);g.addColorStop(0,'#3b4044');g.addColorStop(.75,'#262a2d');g.addColorStop(1,'#0b0d0f');
+  c.fillStyle=g;c.beginPath();c.ellipse(tx,560,255,570,0,0,Math.PI*2);c.fill();
+  const tm=m.lv[ix('T7')];c.fillStyle='rgba(8,10,12,.55)';for(const sd of[-1,1]){c.beginPath();c.ellipse(tm.x+sd*122,tm.y-20,96,250,sd*.08,0,Math.PI*2);c.fill()}
+  c.lineCap='round';
+  for(let i=1;i<=12;i++){const v=m.lv[ix('T'+i)],k=.55+.45*Math.sin(Math.PI*i/13);for(const sd of[-1,1]){const x0=v.x+sd*v.w*.55,y0=v.y;c.strokeStyle='rgba(205,210,214,.26)';c.lineWidth=7;c.beginPath();c.moveTo(x0,y0);c.bezierCurveTo(x0+sd*95*k,y0-30,x0+sd*185*k,y0+5,x0+sd*200*k,y0+60+i*4);c.stroke()}}
+  if('filter' in c)c.filter=m.q==='poor'?'blur(1.3px)':m.q==='fair'?'blur(0.6px)':'none';
+  for(const v of m.lv){c.save();c.translate(v.x,v.y);c.rotate(v.e*Math.PI/180);const w=v.w,h=v.h;
+    const gg=c.createLinearGradient(-w/2,0,w/2,0);gg.addColorStop(0,'rgba(150,156,160,.92)');gg.addColorStop(.5,'rgba(206,211,214,.95)');gg.addColorStop(1,'rgba(150,156,160,.92)');
+    c.fillStyle=gg;rr(c,-w/2,-h/2,w,h,Math.min(6,h*.2));c.fill();
+    c.strokeStyle='rgba(245,247,248,.85)';c.lineWidth=2.2;c.beginPath();c.moveTo(-w/2+3,-h/2+1);c.lineTo(w/2-3,-h/2+1);c.moveTo(-w/2+3,h/2-1);c.lineTo(w/2-3,h/2-1);c.stroke();
+    const rf=Math.max(-1,Math.min(1,(v.x-CX)/110));c.lineWidth=2;c.strokeStyle='rgba(250,250,250,.55)';c.fillStyle='rgba(255,255,255,.1)';
+    for(const sd of[-1,1]){c.beginPath();c.ellipse(sd*w*.3+rf*w*.08,-h*.12,w*.085,h*.22,0,0,Math.PI*2);c.fill();c.stroke()}
+    c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.ellipse(-rf*w*.16,h*.12,3.5,h*.26,0,0,Math.PI*2);c.fill();
+    if(v.name[0]==='L'){c.fillStyle='rgba(200,205,208,.5)';for(const sd of[-1,1]){rr(c,sd>0?w/2-2:-w/2-24,-h*.18,26,h*.28,4);c.fill()}}
+    c.restore()}
+  c.save();c.translate(m.s1.x,m.s1.y);c.rotate(m.pelvis*Math.PI/180);
+  for(const sd of[-1,1]){const pg=c.createLinearGradient(0,-90,0,120);pg.addColorStop(0,'rgba(190,195,198,.8)');pg.addColorStop(1,'rgba(120,126,130,.75)');c.fillStyle=pg;c.beginPath();c.moveTo(sd*28,8);c.bezierCurveTo(sd*55,-70,sd*110,-92,sd*150,-90);c.bezierCurveTo(sd*200,-86,sd*215,-30,sd*190,40);c.bezierCurveTo(sd*170,95,sd*95,125,sd*40,95);c.closePath();c.fill();c.strokeStyle='rgba(240,243,245,.7)';c.lineWidth=2.5;c.stroke()}
+  c.fillStyle='rgba(185,190,194,.85)';c.beginPath();c.moveTo(-34,0);c.lineTo(34,0);c.quadraticCurveTo(26,70,0,118);c.quadraticCurveTo(-26,70,-34,0);c.fill();
+  c.strokeStyle='rgba(245,247,248,.85)';c.lineWidth=2.2;c.beginPath();c.moveTo(-32,1);c.lineTo(32,1);c.stroke();
+  c.fillStyle='rgba(20,22,24,.5)';for(let k=0;k<3;k++)for(const sd of[-1,1]){c.beginPath();c.arc(sd*14,26+k*24,4,0,7);c.fill()}
+  for(const sd of[-1,1]){c.fillStyle='rgba(175,180,184,.8)';c.beginPath();c.arc(sd*112,138,30,0,7);c.fill();c.strokeStyle='rgba(240,243,245,.6)';c.lineWidth=2;c.beginPath();c.arc(sd*112,138,36,Math.PI*1.05,Math.PI*1.95);c.stroke()}
+  c.restore();if('filter' in c)c.filter='none';
+  const amp={good:14,fair:26,poor:40}[m.q]||22,id=c.getImageData(0,0,IMW,IMH),d=id.data;for(let i=0;i<d.length;i+=4){const nn=(r()-.5)*amp;d[i]+=nn;d[i+1]+=nn;d[i+2]+=nn}c.putImageData(id,0,0);
+  if(m.q==='poor'){c.fillStyle='rgba(90,95,98,.2)';c.fillRect(0,0,IMW,IMH)}
+  const rx=36,ry=IMH-34,len=100*PPM;c.strokeStyle='#f2f4f5';c.fillStyle='#f2f4f5';c.lineWidth=3;c.beginPath();c.moveTo(rx,ry);c.lineTo(rx+len,ry);c.stroke();c.lineWidth=1.5;
+  for(let k=0;k<=10;k++){c.beginPath();c.moveTo(rx+k*len/10,ry);c.lineTo(rx+k*len/10,ry-(k%5?7:13));c.stroke()}
+  c.font='600 14px "IBM Plex Sans",sans-serif';c.fillText('100 mm',rx+len+10,ry+5);
+  c.font='600 12px "IBM Plex Sans",sans-serif';c.fillStyle='rgba(242,244,245,.6)';c.fillText('SIMULATED · NOT A PATIENT',IMW-210,26);
+  return cv;
+}
+const crestPts=m=>[-1,1].map(sd=>{const a=m.pelvis*Math.PI/180,segs=[[[28,8],[55,-70],[110,-92],[150,-90]],[[150,-90],[200,-86],[215,-30],[190,40]]];let best=null;
+  for(const g of segs)for(let i=0;i<=60;i++){const u=i/60,v=1-u,lx=sd*(v*v*v*g[0][0]+3*v*v*u*g[1][0]+3*v*u*u*g[2][0]+u*u*u*g[3][0]),ly=v*v*v*g[0][1]+3*v*v*u*g[1][1]+3*v*u*u*g[2][1]+u*u*u*g[3][1],x=m.s1.x+lx*Math.cos(a)-ly*Math.sin(a),y=m.s1.y+lx*Math.sin(a)+ly*Math.cos(a);if(!best||y<best.y)best={x,y}}
+  return best});
+
+/* ---------- library ---------- */
+function defaultLib(){
+  const spec=[['pre',[['T',22],['L',18],['TL',30],['DM',35,26],['T',44]]],['post',[['T',25],['L',21],['TL',27],['DM',38,28],['T',41]]],['retention',[['T',20],['L',23],['TL',32],['DM',34,24],['T',45]]]];
+  const out=[];let sd=1101;
+  for(const[set,arr]of spec)arr.forEach(([pat,t,s2],i)=>{sd+=97;out.push({id:set+'-'+(i+1),title:set[0].toUpperCase()+set.slice(1)+' '+(i+1),set,kind:'phantom',params:{seed:sd,pattern:pat,target:t,second:s2||null,beta:.4,lean:((sd%7)-3)*.6,pelvis:((sd%5)-2)*.8,quality:'fair'}})});
+  return out}
+if(!Array.isArray(S.lib))S.lib=defaultLib();
+const saveLib=()=>{if(!LS.set('cmp_lib',S.lib))toast(L('บันทึกคลังเคสในเบราว์เซอร์ไม่ได้ (ไฟล์ภาพใหญ่เกินไป) กรุณาส่งออก case pack เก็บไว้','Could not save the case library in this browser (images too large). Export a case pack to keep it.'),'warn')};
+const saveRecs=()=>LS.set('cmp_records',S.records);
+function genParams(diff,pat,seed){const r=rng(seed),D=DIFF[diff],pats=diff==='easy'?['T','L','TL']:['T','L','TL','DM'],pattern=pat==='any'?pats[Math.floor(r()*pats.length)]:pat,[lo,hi]=diff==='easy'?[20,45]:diff==='medium'?[15,50]:[12,60],target=Math.round(lo+r()*(hi-lo));
+  return{seed,pattern,target,second:pattern==='DM'?Math.max(10,target-Math.round(3+r()*12)):null,beta:D.beta,lean:+((r()*2-1)*D.lean).toFixed(2),pelvis:+((r()*2-1)*D.pel).toFixed(1),quality:D.q}}
+function genCase(diff,pat){const seed=Math.floor(Math.random()*1e9);return{id:'gen-'+seed,title:L('เคสจำลอง','Simulated case')+' #'+(seed%10000),set:'practice',kind:'phantom',params:genParams(diff,pat,seed)}}
+
+/* ---------- image cache ---------- */
+const cache=new Map();
+function caseImg(k){if(!k)return null;if(cache.has(k.id))return cache.get(k.id);let o;
+  if(k.kind==='phantom'){const m=genModel(k.params);o={w:IMW,h:IMH,src:renderPhantom(m),m}}
+  else{const im=new Image();o={w:k.w,h:k.h,src:im,m:null};im.onload=()=>{o.ready=true;o.adj=null;draw()};im.src=k.img}
+  if(cache.size>40){const f=cache.keys().next().value;cache.delete(f)}
+  cache.set(k.id,o);return o}
+function displaySrc(o){if(S.br===100&&S.ct===100&&!S.inv)return o.src;if(o.src instanceof Image&&!o.ready)return null;const key=S.br+'|'+S.ct+'|'+S.inv;if(o.adj&&o.adjKey===key)return o.adj;
+  const c=document.createElement('canvas');c.width=o.w;c.height=o.h;const x=c.getContext('2d');x.drawImage(o.src,0,0,o.w,o.h);const id=x.getImageData(0,0,o.w,o.h),d=id.data,b=S.br/100,k=S.ct/100;
+  for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++){let v=(d[i+j]*b-128)*k+128;if(S.inv)v=255-v;d[i+j]=v}
+  x.putImageData(id,0,0);o.adj=c;o.adjKey=key;return c}
+function refOf(k){if(!k)return null;
+  if(k.kind==='phantom'){const m=caseImg(k).m,M=m.major;if(!M)return null;return{cobb:M.cobb,uev:NAMES[M.u],lev:NAMES[M.l],apex:NAMES[M.apex],region:M.region,side:M.side,lines:[endLine(m.lv[M.u],true),endLine(m.lv[M.l],false)],c7:m.c7mm,pel:Math.abs(m.pelvis),pelmm:(()=>{const c=crestPts(m);return Math.abs(c[0].y-c[1].y)/PPM})(),curves:m.curves,m}}
+  const R=k.ref||{},a=R.r1,b=R.r2;if(!a&&!b)return null;const C=R.cons;
+  const cobb=C&&C.cobb!=null?C.cobb:[a?.cobb,b?.cobb].filter(x=>x!=null).reduce((s,x,i,arr)=>s+x/arr.length,0);
+  return{cobb,uev:C?.uev||a?.uev||b?.uev,lev:C?.lev||a?.lev||b?.lev,lines:a?.lines||b?.lines||null,disagree:!!(a&&b&&(Math.abs(a.cobb-b.cobb)>5||a.uev!==b.uev||a.lev!==b.lev)),region:k.region}}
+
+/* ---------- viewer ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d');
+function fit(){const o=caseImg(S.cur);if(!o)return draw();const W=cv.clientWidth,H=cv.clientHeight,s=Math.min((W-24)/o.w,(H-24)/o.h);S.v={s,ox:(W-o.w*s)/2,oy:(H-o.h*s)/2};draw()}
+function toImg(e){const r=cv.getBoundingClientRect(),o=caseImg(S.cur);let x=(e.clientX-r.left-S.v.ox)/S.v.s;const y=(e.clientY-r.top-S.v.oy)/S.v.s;if(S.flip)x=o.w-x;return{x,y}}
+function toScr(p){const o=caseImg(S.cur);const x=S.flip?o.w-p.x:p.x;return{x:x*S.v.s+S.v.ox,y:p.y*S.v.s+S.v.oy}}
+const ang=l=>Math.atan2(l.p2.y-l.p1.y,l.p2.x-l.p1.x)*180/Math.PI;
+function cobbOf(a,b){if(!a||!b)return null;let d=Math.abs(ang(a)-ang(b))%180;if(d>90)d=180-d;return d}
+function draw(){
+  const W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#07090b';cx.fillRect(0,0,cv.width,cv.height);
+  const o=caseImg(S.cur);
+  if(!o){cx.fillStyle='#8a99a3';cx.font=`${15*dpr}px "IBM Plex Sans Thai",sans-serif`;cx.textAlign='center';cx.fillText(S.mode==='test'?L('ใส่รหัสนิรนามแล้วกดเริ่มทดสอบ','Enter your anonymous code and start the test'):L('เลือกหรือสร้างเคสเพื่อเริ่ม','Choose or generate a case to start'),cv.width/2,cv.height/2);cx.textAlign='start';return}
+  const{s,ox,oy}=S.v;cx.setTransform(dpr*s,0,0,dpr*s,dpr*ox,dpr*oy);cx.save();if(S.flip){cx.translate(o.w,0);cx.scale(-1,1)}
+  const src=displaySrc(o);if(src)cx.drawImage(src,0,0,o.w,o.h);
+  overlays(o,s);cx.restore()}
+function line(p1,p2,col,w,dash){cx.strokeStyle=col;cx.lineWidth=w;cx.setLineDash(dash||[]);cx.beginPath();cx.moveTo(p1.x,p1.y);cx.lineTo(p2.x,p2.y);cx.stroke();cx.setLineDash([])}
+function dot(p,col,r){cx.fillStyle=col;cx.beginPath();cx.arc(p.x,p.y,r,0,7);cx.fill();cx.strokeStyle='#07090b';cx.lineWidth=r*.35;cx.stroke()}
+function label(p,t,col,s,bg,sz=13,ctr=false){cx.save();cx.translate(p.x,p.y);if(S.flip)cx.scale(-1,1);cx.font=`600 ${sz/s}px "IBM Plex Sans",sans-serif`;const w=cx.measureText(t).width,x0=ctr?-w/2:0;if(bg){cx.fillStyle='rgba(7,9,11,.78)';cx.fillRect(x0-4/s,-14/s,w+8/s,19/s)}cx.fillStyle=col;cx.fillText(t,x0,ctr?sz*.35/s:0);cx.restore()}
+function drawProt(P,s){const R=P.r,a0=P.rot*Math.PI/180,pt=(d,rr)=>{const a=a0-d*Math.PI/180;return{x:P.c.x+rr*Math.cos(a),y:P.c.y+rr*Math.sin(a)}};
+  cx.fillStyle='rgba(205,228,255,.12)';cx.beginPath();cx.moveTo(P.c.x,P.c.y);cx.arc(P.c.x,P.c.y,R,a0,a0-Math.PI,true);cx.closePath();cx.fill();
+  cx.strokeStyle='rgba(225,238,255,.9)';cx.lineWidth=1.4/s;cx.beginPath();cx.arc(P.c.x,P.c.y,R,a0,a0-Math.PI,true);cx.stroke();
+  line(pt(0,R),pt(180,R),'rgba(225,238,255,.9)',1.4/s);
+  for(let d=0;d<=180;d++){const len=(d%10===0?16:d%5===0?10:5)/s;if(R-len<0)continue;cx.lineWidth=(d%10===0?1.3:.8)/s;cx.strokeStyle='rgba(225,238,255,.9)';const a=pt(d,R),b=pt(d,R-len);cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}
+  if(R*s>90)for(let d=0;d<=180;d+=10){label(pt(d,R-26/s),String(d),'#e6f0ff',s,false,11,true);if(R*s>150)label(pt(d,R-42/s),String(180-d),'rgba(160,200,255,.85)',s,false,9,true)}
+  line({x:P.c.x-10/s,y:P.c.y},{x:P.c.x+10/s,y:P.c.y},'#fff',1/s);line({x:P.c.x,y:P.c.y-10/s},{x:P.c.x,y:P.c.y+10/s},'#fff',1/s);
+  dot(P.c,'#ffffff',4/s);dot(pt(0,R),'#ffffff',6/s)}
+function drawRuler(Rl,s){const ppm=ppmNow(),a=Rl.rot*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a),nx=-uy,ny=ux,len=Rl.len,wd=Rl.w,P=(u,v)=>({x:Rl.p.x+ux*u+nx*v,y:Rl.p.y+uy*u+ny*v});
+  cx.fillStyle='rgba(250,226,140,.20)';cx.beginPath();const c=[P(0,0),P(len,0),P(len,wd),P(0,wd)];cx.moveTo(c[0].x,c[0].y);c.slice(1).forEach(q=>cx.lineTo(q.x,q.y));cx.closePath();cx.fill();cx.strokeStyle='rgba(255,236,170,.9)';cx.lineWidth=1.2/s;cx.stroke();
+  if(!ppm){label(P(len/2,wd/2),L('คาลิเบรตก่อนจึงจะมีสเกล mm','Calibrate first to show the mm scale'),'#ffe9a8',s,false,12,true);dot(Rl.p,'#ffe08a',5/s);dot(P(len,0),'#ffe08a',6/s);return}
+  const mm=len/ppm,showMm=ppm*s>=3;for(let k=0;k<=mm+.01;k++){if(!showMm&&k%5)continue;const L2=(k%10===0?14:k%5===0?9:5)/s;line(P(k*ppm,0),P(k*ppm,L2),'rgba(255,240,190,.95)',(k%10===0?1.2:.7)/s);if(k%10===0&&ppm*10*s>14)label(P(k*ppm,L2+11/s),String(k/10),'#fff1c2',s,false,10,true)}
+  label(P(len-12/s,wd-6/s),'cm','#fff1c2',s,false,9,true);dot(Rl.p,'#ffe08a',5/s);dot(P(len,0),'#ffe08a',6/s)}
+const rulerEnd=Rl=>({x:Rl.p.x+Rl.len*Math.cos(Rl.rot*Math.PI/180),y:Rl.p.y+Rl.len*Math.sin(Rl.rot*Math.PI/180)});
+const protEnd=P=>({x:P.c.x+P.r*Math.cos(P.rot*Math.PI/180),y:P.c.y+P.r*Math.sin(P.rot*Math.PI/180)});
+function xsect(a,b){if(!a||!b)return null;const x1=a.p1.x,y1=a.p1.y,x2=a.p2.x,y2=a.p2.y,x3=b.p1.x,y3=b.p1.y,x4=b.p2.x,y4=b.p2.y,d=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);if(Math.abs(d)<1e-9)return null;const u=((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/d;return{x:x1+u*(x2-x1),y:y1+u*(y2-y1)}}
+function snapQ(k){const q=S.ann[k],l=S.ann[k==='q1'?'l1':'l2'];if(!q||!l||!S.snap)return;const dx=l.p2.x-l.p1.x,dy=l.p2.y-l.p1.y,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,t0=(q.p1.x-l.p1.x)*ux+(q.p1.y-l.p1.y)*uy;q.p1={x:l.p1.x+ux*t0,y:l.p1.y+uy*t0};const nx=-uy,ny=ux,d=(q.p2.x-q.p1.x)*nx+(q.p2.y-q.p1.y)*ny;q.p2={x:q.p1.x+nx*d,y:q.p1.y+ny*d}}
+function ext(l,col,s){const dx=l.p2.x-l.p1.x,dy=l.p2.y-l.p1.y,n=Math.hypot(dx,dy)||1,k=3000/n;line({x:l.p1.x-dx*k,y:l.p1.y-dy*k},{x:l.p2.x+dx*k,y:l.p2.y+dy*k},col,1/s,[6/s,6/s])}
+const mid=l=>({x:(l.p1.x+l.p2.x)/2,y:(l.p1.y+l.p2.y)/2});
+function overlays(o,s){
+  const A=S.ann,hr=6/s,lw=2.4/s;
+  if(o.m&&S.labels&&S.mode!=='test'){const step=s<.55?2:1;o.m.lv.forEach((v,i)=>{if(v.name[0]==='C'&&v.name!=='C7')return;if(step>1&&i%2&&v.name!=='C7')return;const g=36/s,x=v.x-v.w/2-g;label({x:S.flip?v.x+v.w/2+g:x,y:v.y+4},v.name,'#cfe0ea',s,true)})}
+  if(S.showRef){const R=refOf(S.cur);if(R&&R.lines){R.lines.forEach((l,i)=>{line(l.p1,l.p2,'#4ade80',lw,[8/s,5/s]);label({x:l.p2.x+8/s,y:l.p2.y},(i?'Lower end vertebra ':'Upper end vertebra ')+(i?R.lev:R.uev),'#4ade80',s,true)})}
+    if(R&&R.m){const m=R.m,c7=m.lv[2];dot(c7,'#4ade80',4/s);line({x:m.s1.x,y:c7.y-20},{x:m.s1.x,y:m.s1.y+40},'rgba(74,222,128,.6)',1.5/s,[4/s,4/s]);crestPts(m).forEach(p=>dot(p,'#4ade80',4/s))}}
+  for(const k of['l1','l2']){const l=A[k];if(!l)continue;const col=k==='l1'?'#38bdf8':'#f472b6';ext(l,col+'88',s);line(l.p1,l.p2,col,lw);dot(l.p1,col,hr);dot(l.p2,col,hr)}
+  if(A.pend)dot(A.pend.p,A.pend.k.endsWith('1')?'#38bdf8':'#f472b6',hr);
+  for(const k of['q1','q2']){const l=A[k];if(!l)continue;const col=k==='q1'?'#7dd3fc':'#f9a8d4';ext(l,col+'66',s);line(l.p1,l.p2,col,1.8/s);dot(l.p1,col,hr*.8);dot(l.p2,col,hr*.8)}
+  if(A.prot)drawProt(A.prot,s);
+  if(A.ruler)drawRuler(A.ruler,s);
+  if(A.apex){dot(A.apex,'#facc15',hr);label({x:A.apex.x+10/s,y:A.apex.y-8/s},'Apical vertebra','#facc15',s,true)}
+  if(A.c7){dot(A.c7,'#a78bfa',hr);line(A.c7,{x:A.c7.x,y:(A.s1?A.s1.y:A.c7.y+700)},'#a78bfa',1.6/s,[6/s,4/s]);label({x:A.c7.x+10/s,y:A.c7.y-8/s},'C7 plumb line (C7PL)','#c4b5fd',s,true)}
+  if(A.s1){dot(A.s1,'#fb923c',hr);line({x:A.s1.x,y:A.s1.y+60},{x:A.s1.x,y:(A.c7?A.c7.y:A.s1.y-700)},'#fb923c',1.6/s,[2/s,4/s]);label({x:A.s1.x+10/s,y:A.s1.y+18/s},'CSVL','#fdba74',s,true)}
+  A.pl.forEach((p,i)=>{line({x:-o.w*.15,y:p.y},{x:o.w*1.15,y:p.y},'#2dd4bf',1.6/s);dot(p,'#2dd4bf',hr);{const lx=i===0?8/s:o.w-130/s;label({x:S.flip?o.w-lx:lx,y:p.y-6/s},'Pelvic level line '+(i+1),'#5eead4',s,true,11)}});
+  A.cal.forEach(p=>dot(p,'#e5e7eb',hr));if(A.cal.length===2)line(A.cal[0],A.cal[1],'#e5e7eb',1.6/s,[3/s,3/s]);
+  if(S.mode==='auto'){const g=geo();
+    if(g.cobb!=null){const m1=mid(A.l1),m2=mid(A.l2);label({x:Math.max(m1.x,m2.x)+50/s,y:(m1.y+m2.y)/2},'Cobb '+g.cobb.toFixed(1)+'°','#ffffff',s,true)}
+    if(g.c7!=null)label({x:(A.c7.x+A.s1.x)/2,y:A.c7.y+120/s},Math.abs(g.c7).toFixed(1)+' mm','#c4b5fd',s,true,13,true);
+    if(g.pelmm!=null||g.pel!=null)label({x:(A.pl[0].x+A.pl[1].x)/2,y:(A.pl[0].y+A.pl[1].y)/2+5/s},(g.pelmm!=null?'Δ '+g.pelmm.toFixed(1)+' mm':'')+(g.pel!=null?' · '+g.pel.toFixed(1)+'°':''),'#5eead4',s,true,13,true);
+    if(S.autoOn&&o.m){const R=refOf(S.cur),m=o.m;m.curves.forEach(c=>{const col=c===m.major?'#4ade80':'#facc15',a=endLine(m.lv[c.u],true),b=endLine(m.lv[c.l],false),ap=m.lv[c.apex];ext(a,col+'55',s);ext(b,col+'55',s);line(a.p1,a.p2,col,2.6/s);line(b.p1,b.p2,col,2.6/s);dot(ap,col,5/s);label({x:ap.x+ap.w/2+16/s,y:ap.y+4/s},`${NAMES[c.u]}–${NAMES[c.l]} ${c.cobb.toFixed(1)}°`,col,s,true)});
+      const c7=m.lv[2],cp=crestPts(m);line(c7,{x:c7.x,y:m.s1.y},'#c4b5fd',1.4/s,[6/s,4/s]);line({x:m.s1.x,y:c7.y},{x:m.s1.x,y:m.s1.y+40},'#fdba74',1.4/s,[2/s,4/s]);label({x:(c7.x+m.s1.x)/2,y:c7.y+80/s},'C7PL–CSVL '+Math.abs(R.c7).toFixed(1)+' mm','#c4b5fd',s,true,12,true);cp.forEach(q=>line({x:q.x-90,y:q.y},{x:q.x+90,y:q.y},'#5eead4',1.6/s,[6/s,4/s]));label({x:m.s1.x,y:Math.min(cp[0].y,cp[1].y)-30/s},R.pel.toFixed(1)+'° · '+R.pelmm.toFixed(1)+' mm','#5eead4',s,true,12,true)}}
+}
+const ro=new ResizeObserver(()=>{if(S.cur&&!S._fitted){S._fitted=true;fit()}else draw()});ro.observe($('#cw'));
+
+/* ---------- interaction ---------- */
+let drag=null;
+function handles(){const A=S.ann,h=[];for(const k of['l1','l2'])if(A[k])for(const q of['p1','p2'])h.push({p:A[k][q],set:v=>{A[k][q]=v},k});for(const k of['q1','q2'])if(A[k])for(const q of['p1','p2'])h.push({p:A[k][q],set:v=>{A[k][q]=v;snapQ(k)},k});if(A.prot){h.push({p:A.prot.c,set:v=>{A.prot.c=v},k:'prot'});h.push({p:protEnd(A.prot),set:v=>{const P=A.prot;P.rot=Math.atan2(v.y-P.c.y,v.x-P.c.x)*180/Math.PI;P.r=Math.max(30,Math.hypot(v.x-P.c.x,v.y-P.c.y))},k:'prot'})}if(A.ruler){h.push({p:A.ruler.p,set:v=>{A.ruler.p=v},k:'ruler'});h.push({p:rulerEnd(A.ruler),set:v=>{const Rl=A.ruler;let r=Math.atan2(v.y-Rl.p.y,v.x-Rl.p.x)*180/Math.PI;const q=Math.round(r/90)*90;if(Math.abs(r-q)<2.5)r=q;Rl.rot=r},k:'ruler'})}for(const k of['apex','c7','s1'])if(A[k])h.push({p:A[k],set:v=>{A[k]=v},k});A.pl.forEach((p,i)=>h.push({p,set:v=>{A.pl[i]=v},k:'pl'}));A.cal.forEach((p,i)=>h.push({p,set:v=>{A.cal[i]=v},k:'cal'}));return h}
+function hit(e){const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,tol=e.pointerType==='touch'?20:11;let best=null,bd=tol;for(const h of handles()){const q=toScr(h.p),d=Math.hypot(q.x-sx,q.y-sy);if(d<bd){bd=d;best=h}}return best}
+/* undo: snapshot marks (typed answers are kept) */
+const UNDO=[];const KEEP=['read','sevSel','c7read','c7side','pelread'];
+function pushUndo(){UNDO.push(JSON.stringify(S.ann));if(UNDO.length>60)UNDO.shift()}
+function undo(){if(!UNDO.length){toast(L('ไม่มีขั้นตอนให้ย้อนกลับ','Nothing to undo'),'');return}const keep={};KEEP.forEach(k=>keep[k]=S.ann[k]);S.ann=Object.assign(JSON.parse(UNDO.pop()),keep);draw();renderPanel()}
+/* pointers: one finger/mouse = current tool; two fingers = pinch zoom + pan */
+const ptrs=new Map();let firstMut=false;
+function pinchStart(){const[a,b]=[...ptrs.values()];return{t:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y)||1,m0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},s0:S.v.s,ox0:S.v.ox,oy0:S.v.oy}}
+cv.addEventListener('pointerdown',e=>{if(!S.cur)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  const r=cv.getBoundingClientRect();ptrs.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});
+  if(ptrs.size===2){if(firstMut&&UNDO.length){const keep={};KEEP.forEach(k=>keep[k]=S.ann[k]);S.ann=Object.assign(JSON.parse(UNDO.pop()),keep)}firstMut=false;drag=pinchStart();draw();return}
+  if(ptrs.size>2)return;
+  $('#imgPop').classList.remove('on');$('#imgBtn').setAttribute('aria-pressed','false');
+  const p=toImg(e),A=S.ann,T=S.tool;firstMut=false;
+  const h=hit(e);if(h){pushUndo();firstMut=true;drag={t:'h',h};return}
+  if(T==='pan'){drag={t:'pan',sx:e.clientX,sy:e.clientY,ox:S.v.ox,oy:S.v.oy};cv.style.cursor='grabbing';return}
+  pushUndo();firstMut=true;
+  if(['l1','l2','q1','q2'].includes(T)){if(T[0]==='q'&&!A[T==='q1'?'l1':'l2']){UNDO.pop();firstMut=false;toast(L('วาด endplate line ของฝั่งนี้ก่อน','Draw this side’s endplate line first'),'warn');return}
+    if(A.pend&&A.pend.k===T){A[T]={p1:A.pend.p,p2:p};A.pend=null;if(T[0]==='q')snapQ(T);afterLine(T);return}A.pend=null;A[T]={p1:p,p2:{...p}};if(T[0]==='q')snapQ(T);drag={t:'draw',k:T,sx:e.clientX,sy:e.clientY};draw();return}
+  if(T==='ruler'){const ppm=ppmNow();if(!A.ruler)A.ruler={p,rot:0,len:(ppm?150*ppm:260/S.v.s),w:(ppm?12*ppm:24/S.v.s)};else A.ruler.p=p;if(!ppm)toast(L('ภาพนี้ยังไม่ได้ทำ calibration ruler จึงยังไม่มีสเกล mm','This image is not calibrated, so the ruler has no mm scale yet'),'warn');after();return}
+  if(T==='prot'){if(!A.prot)A.prot={c:p,rot:0,r:Math.min(170,Math.max(110,cv.clientWidth*.22))/S.v.s};else A.prot.c=p;after();return}
+  if(T==='apex'||T==='c7'||T==='s1'){A[T]=p;after();return}
+  if(T==='pl'){if(A.pl.length<2)A.pl.push(p);else{const i=Math.abs(A.pl[0].y-p.y)<=Math.abs(A.pl[1].y-p.y)?0:1;A.pl[i]=p}after();return}
+  if(T==='cal'){if(A.cal.length>=2)A.cal=[];A.cal.push(p);after();return}
+  UNDO.pop();firstMut=false});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});if(!drag)return;
+  if(drag.t==='pinch'){if(ptrs.size<2)return;const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},ns=Math.min(25,Math.max(.1,drag.s0*d/drag.d0)),ix=(drag.m0.x-drag.ox0)/drag.s0,iy=(drag.m0.y-drag.oy0)/drag.s0;S.v={s:ns,ox:m.x-ix*ns,oy:m.y-iy*ns};draw();return}
+  if(drag.t==='pan'){S.v.ox=drag.ox+e.clientX-drag.sx;S.v.oy=drag.oy+e.clientY-drag.sy;draw();return}
+  const p=toImg(e);if(drag.t==='h'){drag.h.set(p);drag.moved=true;draw();return}if(drag.t==='draw'){S.ann[drag.k].p2=p;if(drag.k[0]==='q')snapQ(drag.k);draw()}});
+function endPtr(e){ptrs.delete(e.pointerId);if(!drag)return;const d=drag;
+  if(d.t==='pinch'){if(ptrs.size===0)drag=null;return}
+  drag=null;cv.style.cursor='';if(e.type==='pointercancel'){draw();return}
+  if(d.t==='draw'){const A=S.ann;if(!A[d.k]){draw();return}if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6){A.pend={k:d.k,p:A[d.k].p1};A[d.k]=null;draw();return}afterLine(d.k)}
+  else if(d.t==='h'){if(!d.moved){UNDO.pop();return}if(['l1','l2','q1','q2'].includes(d.h.k))afterLine(d.h.k);else after()}}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',e=>{if(!S.cur)return;e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*.0015))},{passive:false});
+function zoomAt(sx,sy,f){const v=S.v,ns=Math.min(25,Math.max(.1,v.s*f)),k=ns/v.s;v.ox=sx-(sx-v.ox)*k;v.oy=sy-(sy-v.oy)*k;v.s=ns;draw()}
+function nearestLevel(p){const o=caseImg(S.cur);if(!o||!o.m)return'';let b='',bd=1e9;for(const v of o.m.lv.slice(3)){const d=Math.hypot(v.x-p.x,v.y-p.y);if(d<bd){bd=d;b=v.name}}return b}
+function afterLine(k){const l=S.ann[k];if(k[0]==='l')snapQ(k==='l1'?'q1':'q2');if(k[0]==='l'&&S.cur.kind==='phantom'){const n=nearestLevel(mid(l));if(k==='l1')S.ann.uev=n;else S.ann.lev=n}
+  if(S.mode==='learn'&&k==='l1'&&S.step===3)S.stepMsg=null;after()}
+function after(){draw();renderPanel()}
+function live(){}
+
+/* ---------- measurement ---------- */
+const ppmNow=()=>S.ppm||(S.cur&&S.cur.kind==='phantom'?PPM:null);
+const num=v=>{const x=parseFloat(v);return v===''||v==null||isNaN(x)?null:x};
+function meas(){const A=S.ann,c7=num(A.c7read);return{cobb:num(A.read),uev:A.uev,lev:A.lev,c7:c7==null?null:c7*(A.c7side==='L'?-1:1)*(S.flip?-1:1),c7side:A.c7side,pelmm:num(A.pelread),ppm:ppmNow()}}
+/* computed geometry: shown only in Automate mode and used for feedback */
+function geo(){const A=S.ann,ppm=ppmNow();let c7=null,pel=null,pelmm=null;
+  if(A.c7&&A.s1&&ppm)c7=(A.c7.x-A.s1.x)/ppm;
+  if(A.pl.length===2){const[a,b]=A.pl;let d=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;if(d>90)d-=180;if(d<-90)d+=180;pel=Math.abs(d);if(ppm)pelmm=Math.abs(b.y-a.y)/ppm}
+  return{cobb:cobbOf(A.l1,A.l2),cobbPerp:cobbOf(A.q1,A.q2),c7,pel,pelmm,ppm}}
+/* hidden construction analysis: used only for feedback after submission */
+function plErr(){const A=S.ann,o=caseImg(S.cur);if(!o||!o.m||A.pl.length<2)return null;const c=crestPts(o.m).map(q=>q.y).sort((a,b)=>a-b),l=A.pl.map(q=>q.y).sort((a,b)=>a-b);return Math.max(Math.abs(c[0]-l[0]),Math.abs(c[1]-l[1]))/PPM}
+function construction(){const A=S.ann,k=S.cur,o=caseImg(k),R=refOf(k),m=meas();const usedPerp=!!(A.q1&&A.q2);
+  const G=usedPerp?cobbOf(A.q1,A.q2):cobbOf(A.l1,A.l2);
+  const trueLine=(lvl,top,i)=>{if(!lvl)return null;if(o&&o.m){const v=o.m.lv[ix(lvl)];return v?endLine(v,top):null}return R&&R.lines&&(top?R.uev:R.lev)===lvl?R.lines[i]:null};
+  const t1=trueLine(A.uev,true,0),t2=trueLine(A.lev,false,1);
+  const l1dev=A.l1&&t1?cobbOf(A.l1,t1):null,l2dev=A.l2&&t2?cobbOf(A.l2,t2):null;
+  const q1dev=A.q1&&A.l1?90-cobbOf(A.q1,A.l1):null,q2dev=A.q2&&A.l2?90-cobbOf(A.q2,A.l2):null;
+  const readErr=m.cobb!=null&&G!=null?Math.abs(m.cobb-G):null,suppl=m.cobb!=null&&G!=null&&G<80&&Math.abs(m.cobb-(180-G))<2.5;
+  let pdist=null;if(A.prot&&usedPerp){const I=xsect(A.q1,A.q2);if(I)pdist=Math.hypot(I.x-A.prot.c.x,I.y-A.prot.c.y)*S.v.s}
+  return{G,usedPerp,usedProt:!!A.prot,l1dev,l2dev,q1dev,q2dev,readErr,suppl,pdist}}
+const sev=c=>c==null?'—':c<10?L('<10° ยังไม่จัดเป็น scoliosis','<10° spinal asymmetry'):c<25?L('เล็กน้อย 10–24°','Mild 10–24°'):c<45?L('ปานกลาง 25–44°','Moderate 25–44°'):L('รุนแรง ≥45°','Severe ≥45°');
+const band=c=>c==null?-1:c<10?0:c<25?1:c<45?2:3;
+const SEVS=[L('<10°','<10°'),'10–24°','25–44°','≥45°'];
+const fmtC7=m=>m.c7==null?'—':`${Math.abs(m.c7).toFixed(1)} mm`;
+const fmtC7x=m=>m.c7==null?'—':`${Math.abs(m.c7).toFixed(1)} mm ${m.c7>0?L('(C7 ไปทางขวาของภาพ)','(C7 to image right)'):m.c7<0?L('(C7 ไปทางซ้ายของภาพ)','(C7 to image left)'):''}`;
+const fmtPel=m=>m.pel==null?'—':`${m.pel.toFixed(1)}°${m.pelmm!=null?` · ${m.pelmm.toFixed(1)} mm`:''}`;
+function makeRecord(){const k=S.cur,m=meas(),R=refOf(k),C=construction(),now=Date.now(),li=n=>LEVELS.indexOf(n);
+  const err=R&&m.cobb!=null&&R.cobb!=null?Math.abs(m.cobb-R.cobb):null,sv=S.ann.sevSel;
+  return{code:S.code||'',mode:S.mode,set:k.set||'practice',case_id:k.id,case_title:k.title||'',pattern:k.kind==='phantom'?k.params.pattern:(k.pattern||''),started:new Date(S.start).toISOString(),finished:new Date(now).toISOString(),time_s:+((now-S.start)/1000).toFixed(1),
+    cobb:rd(m.cobb),uev:m.uev||'',lev:m.lev||'',ref_cobb:R?rd(R.cobb):'',ref_uev:R?.uev||'',ref_lev:R?.lev||'',abs_err:rd(err),
+    uev_diff:R&&m.uev&&R.uev?li(m.uev)-li(R.uev):'',lev_diff:R&&m.lev&&R.lev?li(m.lev)-li(R.lev):'',within5:err==null?'':(err<=5?1:0),
+    construct_cobb:rd(C.G),read_err:rd(C.readErr),read_supplement:C.suppl?1:0,l1_dev:rd(C.l1dev),l2_dev:rd(C.l2dev),used_perp:C.usedPerp?1:0,q1_dev:rd(C.q1dev),q2_dev:rd(C.q2dev),used_protractor:C.usedProt?1:0,set_square:S.snap?1:0,
+    sev_choice:sv,sev_ok:R&&sv!==''?(+sv===band(R.cobb)?1:0):'',
+    c7_mm:rd(m.c7),ref_c7_mm:R&&R.c7!=null?rd(R.c7):'',c7_err:m.c7!=null&&R&&R.c7!=null?rd(Math.abs(m.c7-R.c7)):'',pelvic_mm:rd(m.pelmm),ref_pelvic_mm:R&&R.pelmm!=null?rd(R.pelmm):'',used_ruler:S.ann.ruler?1:0,pl_line_err_mm:rd(plErr()),calibrated:S.ppm?1:0,app_version:VERSION}}
+function canSubmit(){const A=S.ann,m=meas();if(!A.l1||!A.l2)return L('ยังลาก upper/lower endplate line ไม่ครบ','Draw both endplate lines first');if(!m.uev||!m.lev)return L('ยังไม่ได้ระบุระดับ end vertebra','Select both end vertebra levels');if(m.cobb==null)return L('ยังไม่ได้พิมพ์ค่ามุมที่อ่านจาก protractor','Type the angle you read from the protractor');if(S.mode!=='instructor'&&S.mode!=='real'&&A.sevSel==='')return L('ยังไม่ได้เลือกการแปลผลความรุนแรง','Choose the severity interpretation');return null}
+/* ---------- panel pieces ---------- */
+const opt=(sel,list=LEVELS)=>'<option value="">—</option>'+list.map(n=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('');
+function caseHead(){const k=S.cur;if(!k)return'';const setN={pre:'Pre',post:'Post',retention:'Retention',practice:L('ฝึก','Practice'),real:L('ภาพจริง','Real film')}[k.set]||k.set;
+  return`<div class="casehead"><div><b>${esc(k.title)}</b> <span class="badge">${esc(setN)}</span></div>${S.mode==='learn'?'':`<span class="timer" id="timer">0:00</span>`}</div>`}
+function calForm(){if(S.ann.cal.length!==2)return'';return`<div class="card"><label class="f">${L('ความยาวจริงของวัตถุที่คลิก (mm)','Real length between the two points (mm)')}<input type="number" id="calmm" value="100" min="1" step="1"></label><button class="btn sm pri" data-act="cal-apply">${L('ใช้ค่านี้','Apply')}</button></div>`}
+function calTxt(){if(S.ppm)return S.ppm.toFixed(2)+' px/mm';return S.cur&&S.cur.kind==='phantom'?L('ยังไม่ได้ทำ (ใช้ค่ามาตรฐานของภาพจำลอง)','Not done (using simulated default)'):L('ยังไม่ได้ทำ','Not done')}
+function measBlock(){const A=S.ann,m=meas(),ph=S.cur&&S.cur.kind==='phantom',ck=(ok,x)=>`<li style="color:${ok?'var(--ok)':'var(--mute)'}">${ok?'✓':'○'} ${x}</li>`;
+  return`<div class="card"><ul style="list-style:none;padding:0;margin:0 0 10px;font-size:14px">${ck(A.l1&&A.l2,L('upper และ lower endplate lines','Upper and lower endplate lines'))}${ck(A.q1&&A.q2,L('perpendicular line ทั้งสองเส้น','Both perpendiculars'))}${ck(!!A.prot,L('วาง protractor','Protractor placed'))}</ul>
+  <div class="row2"><label class="f">Upper end vertebra<select data-f="uev">${opt(A.uev)}</select></label><label class="f">Lower end vertebra<select data-f="lev">${opt(A.lev)}</select></label></div>
+  ${ph?`<p class="note">${L('ระบบระบุระดับจากตำแหน่งเส้นที่ลาก แก้ได้ถ้าไม่ตรงกับที่ตั้งใจ','The level is read from where you drew the line; change it if needed.')}</p>`:''}
+  <label class="f">${L('มุมที่อ่านได้จาก protractor (องศา)','Angle read from the protractor (°)')}<input type="number" inputmode="decimal" step="0.5" min="0" max="179" data-f="read" value="${esc(A.read)}"></label>
+  ${S.mode==='instructor'?'':`<label class="f">${L('การแปลผลความรุนแรง','Severity interpretation')}<select data-f="sevSel"><option value="">—</option>${SEVS.map((x,i)=>`<option value="${i}" ${A.sevSel===String(i)?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`}
+  <p class="note">${L('แอปไม่คำนวณมุมให้ วัดและอ่านค่าเองเหมือนใช้ดินสอ set square และ protractor บนฟิล์ม','The app does not calculate the angle. Measure and read it yourself, as with pencil, set square and protractor on film.')}</p>
+  <details ${A.c7read||A.pelread||A.c7||A.pl.length?'open':''}><summary style="cursor:pointer;font-size:14px;margin:4px 0 8px">${L('Coronal balance และเชิงกราน (วัดด้วย ruler)','Coronal balance and pelvis (ruler)')}</summary>
+  <div class="row2"><label class="f">C7PL–CSVL (mm)<input type="number" inputmode="decimal" step="0.5" min="0" data-f="c7read" value="${esc(A.c7read)}"></label><label class="f">${L('ด้านของ C7PL เทียบกับ CSVL (ในภาพ)','C7PL side relative to CSVL (on image)')}<select data-f="c7side"><option value="">—</option><option value="R" ${A.c7side==='R'?'selected':''}>${L('ขวา','Right')}</option><option value="L" ${A.c7side==='L'?'selected':''}>${L('ซ้าย','Left')}</option></select></label></div>
+  <label class="f">${L('Pelvic obliquity: ระยะห่างระหว่าง pelvic level lines (mm)','Pelvic obliquity: distance between pelvic level lines (mm)')}<input type="number" inputmode="decimal" step="0.5" min="0" data-f="pelread" value="${esc(A.pelread)}"></label></details>
+  <dl class="kv"><dt>${L('คาลิเบรต','Calibration')}</dt><dd>${esc(calTxt())}</dd></dl>${calForm()}</div>`}
+function evTip(ud,ld){if(ud===''||ld==='')return'';const t=[];
+  if(ud>0)t.push(L(`Upper end vertebra ที่เลือกต่ำกว่าค่าอ้างอิง ${ud} ระดับ (ใกล้ apex ของโค้งเกินไป) ชิ้นนี้เอียงน้อยกว่า จึงทำให้ค่ามุมต่ำกว่าจริง`,`Your upper end vertebra is ${ud} level(s) too caudal (too close to the apex); it is less tilted, so the angle is underestimated.`));
+  if(ud<0)t.push(L(`Upper end vertebra ที่เลือกสูงเกินไป ${-ud} ระดับ ชิ้นที่เลยขึ้นไปเริ่มเอียงน้อยลงแล้ว`,`Your upper end vertebra is ${-ud} level(s) too cranial; vertebrae beyond the true end vertebra tilt less.`));
+  if(ld<0)t.push(L(`Lower end vertebra ที่เลือกสูงกว่าค่าอ้างอิง ${-ld} ระดับ (ใกล้ apex ของโค้งเกินไป)`,`Your lower end vertebra is ${-ld} level(s) too cranial (too close to the apex).`));
+  if(ld>0)t.push(L(`Lower end vertebra ที่เลือกต่ำเกินไป ${ld} ระดับ`,`Your lower end vertebra is ${ld} level(s) too caudal.`));
+  return t.map(x=>`<li>${esc(x)}</li>`).join('')}
+function fbBlock(){const r=S.fb;if(!r)return'';const R=refOf(S.cur);if(!R)return`<div class="msg warn">${L('เคสนี้ยังไม่มีค่าอ้างอิง จึงยังแสดงผลเทียบไม่ได้','This case has no reference yet, so no comparison can be shown.')}</div>`;
+  const err=+r.abs_err,ok=err<=5,ud=r.uev_diff,ld=r.lev_diff,C=S.fbC,f=x=>x==null?'—':(+x).toFixed(1)+'°';
+  const row=(st,name,detail)=>`<tr><td style="width:28px;font-weight:700;color:${st===null?'var(--mute)':st?'var(--ok)':'var(--bad)'}">${st===null?'–':st?'✓':'✕'}</td><td><b>${name}</b><br><span class="note">${detail}</span></td></tr>`;
+  const qd=C.usedPerp?Math.max(Math.abs(C.q1dev),Math.abs(C.q2dev)):null;
+  let rows=row(ud===0&&ld===0,L('1. เลือก end vertebra','1. End vertebra choice'),`Upper end vertebra ${esc(r.uev)} / ${esc(R.uev)} · Lower end vertebra ${esc(r.lev)} / ${esc(R.lev)} ${L('(ของคุณ / อ้างอิง)','(yours / reference)')}`);
+  rows+=row(C.l1dev==null||C.l2dev==null?null:Math.max(C.l1dev,C.l2dev)<=2,L('2. วาง endplate lines','2. Endplate lines'),C.l1dev==null&&C.l2dev==null?L('ไม่มีแนว endplate อ้างอิงของระดับที่เลือก','No true endplate available for the chosen levels'):L(`Upper endplate line เบี่ยงจาก superior endplate จริง ${f(C.l1dev)} · Lower endplate line เบี่ยงจาก inferior endplate จริง ${f(C.l2dev)} (ควรไม่เกิน 2°)`,`Upper endplate line off the superior endplate by ${f(C.l1dev)} · lower endplate line off the inferior endplate by ${f(C.l2dev)} (aim ≤2°)`));
+  rows+=row(C.usedPerp?qd<=1:null,L('3. สร้าง perpendicular line','3. Perpendiculars'),C.usedPerp?L(`เบี่ยงจาก 90° สูงสุด ${qd.toFixed(1)}°${S.snap?' (ใช้ set square)':''}`,`Max deviation from 90°: ${qd.toFixed(1)}°${S.snap?' (set square on)':''}`):L('ไม่ได้ใช้ วัดมุมระหว่างเส้น endplate โดยตรง ใช้ได้เมื่อเส้นตัดกันบนฟิล์ม','Not used: you measured between the endplate lines directly, which works only when they meet on the film'));
+  rows+=row(C.readErr==null?null:C.readErr<=1,L('4. อ่าน protractor','4. Protractor reading'),C.suppl?L(`คุณอ่านได้ ${r.cobb}° แต่มุมที่คุณสร้างคือ ${f(C.G)} แสดงว่าอ่านผิดสเกล (ได้มุมประกอบ 180° − θ) ให้อ่านจากสเกลที่เริ่ม 0° ทับเส้นฐาน`,`You read ${r.cobb}°, but your construction is ${f(C.G)}: you read the wrong scale (the supplement, 180° − θ). Read the scale whose 0° lies on your baseline.`):L(`มุมที่คุณสร้างไว้จริง ${f(C.G)} · คุณอ่านได้ ${r.cobb}° · ต่างกัน ${f(C.readErr)}${C.pdist!=null&&C.pdist>12?' · จุดศูนย์กลาง protractor ไม่อยู่ที่จุดตัด':''}`,`Your construction measures ${f(C.G)} · you read ${r.cobb}° · difference ${f(C.readErr)}${C.pdist!=null&&C.pdist>12?' · protractor centre not on the intersection':''}`));
+  rows+=row(r.sev_ok===''?null:r.sev_ok===1,L('5. แปลผล','5. Interpretation'),`${esc(SEVS[+r.sev_choice]||'—')} / ${esc(SEVS[band(R.cobb)])}`);
+  const tips=evTip(ud,ld);
+  let extra='';if(R.c7!=null){const m=meas(),rr=[],sd=x=>x>0?L('ขวา','right'):L('ซ้าย','left');if(m.c7!=null)rr.push(`<dt>Coronal balance (C7PL–CSVL)</dt><dd>${Math.abs(m.c7).toFixed(1)} ${m.c7side?sd(m.c7):''} / ${Math.abs(R.c7).toFixed(1)} mm ${sd(R.c7)} ${Math.abs(m.c7-R.c7)<=5?'✓':'✕'}</dd>`);{const pe=plErr();if(pe!=null)rr.push(`<dt>Pelvic level lines</dt><dd>${L('ห่างจากยอด iliac crest จริงสูงสุด','max distance from true crest top')} ${pe.toFixed(1)} mm ${pe<=2?'✓':'✕'}</dd>`)}if(m.pelmm!=null)rr.push(`<dt>${L('Pelvic obliquity (iliac crest height difference)','Pelvic height difference')}</dt><dd>${m.pelmm.toFixed(1)} / ${R.pelmm.toFixed(1)} mm ${Math.abs(m.pelmm-R.pelmm)<=3?'✓':'✕'}</dd>`);if(rr.length)extra=`<dl class="kv">${rr.join('')}</dl><p class="note">${L('ของคุณ / ค่าอ้างอิง','yours / reference')}</p>`}
+  const others=R.curves&&R.curves.length>1?`<p class="note">${L('Minor curve: ','Minor curve(s): ')}${R.curves.filter(c=>c!==R.m.major).map(c=>`${NAMES[c.u]}–${NAMES[c.l]} ${c.cobb.toFixed(0)}°`).join(', ')}</p>`:'';
+  return`<div class="card"><h3 style="margin-top:0">${L('ผลเทียบกับค่าอ้างอิง','Compared with the reference')}</h3>
+  <div class="fbgrid"><div><small>${L('ของคุณ','Yours')}</small><b>${r.cobb}°</b></div><div><small>${L('อ้างอิง','Reference')}</small><b>${rd(R.cobb)}°</b></div><div><small>${L('คลาดเคลื่อน','Error')}</small><b>${err.toFixed(1)}°</b></div></div>
+  <div class="msg ${ok?'ok':'bad'}">${ok?L('อยู่ในช่วง ±5° ซึ่งเป็นขนาดความคลาดเคลื่อนจากการวัดที่ยอมรับกันทั่วไป','Within ±5°, the commonly accepted measurement error.'):L('เกิน ±5° ค่าระดับนี้อาจทำให้ตัดสินว่าโค้งเพิ่มขึ้นผิด','Beyond ±5°: an error this size could be mistaken for curve progression.')}</div>
+  <h3>${L('ความคลาดเคลื่อนมาจากขั้นไหน','Where the error came from')}</h3><table><tbody>${rows}</tbody></table>
+  ${tips?`<ul style="padding-left:18px;font-size:14px;margin-top:10px">${tips}</ul>`:''}${extra}${others}
+  <div class="btns"><button class="btn sm" data-act="toggle-ref">${S.showRef?L('ซ่อนเส้นอ้างอิง','Hide reference'):L('แสดงเส้นอ้างอิงบนภาพ','Show reference on image')}</button>${R.m?`<button class="btn sm" data-act="toggle-tilt">${S.showTilt?L('ซ่อนกราฟความเอียง','Hide tilt chart'):L('ดูกราฟความเอียง','Show tilt chart')}</button>`:''}<button class="btn sm" data-act="copy-report">${L('คัดลอกรายงาน','Copy report')}</button><button class="btn sm" data-act="to-auto">${L('เปิดในโหมด Automate','Open in Automate')}</button></div>
+  ${S.showTilt&&R.m?tiltChart(R):''}</div>`}
+function tiltChart(R){const rv=!!S.fb||S.mode==='auto';const m=R.m,lv=m.lv.slice(3),mx=Math.max(1,...lv.map(v=>Math.abs(v.e)));
+  return`<div class="tilt"><div class="th">${L('Endplate tilt แต่ละระดับ (องศา)','Endplate tilt by level (°)')}</div>${lv.map(v=>{const w=Math.abs(v.e)/mx*50,cls=[(v.name===R.uev||v.name===R.lev)&&rv?'ev':'',(v.name===S.ann.uev||v.name===S.ann.lev)?'mine':'',(v.name===R.apex&&rv)?'apex':''].join(' ');
+  return`<div class="tr ${cls}"><span>${v.name}</span><i><b style="${v.e<0?'right:50%':'left:50%'};width:${w}%"></b></i><em>${rv?v.e.toFixed(1):''}</em></div>`}).join('')}
+  <p class="note" style="margin-top:6px">${S.fb?L('end vertebra คือชิ้นที่เอียงมากที่สุดเหนือและใต้ apex (กรอบเขียว) ชื่อสีชมพูคือที่คุณเลือก','End vertebrae are the most tilted above and below the apex (green). Pink names are your choices.'):L('มองหาชิ้นที่แท่งยาวที่สุดในแต่ละทิศ ทั้งเหนือและใต้ apex','Look for the longest bar in each direction, above and below the apex.')}</p></div>`}
+
+/* ---------- learn steps ---------- */
+const STEPS=[
+ {tool:'pan',t:['ตรวจภาพก่อนวัด','Check the image'],d:['ยืนยันว่าเป็นภาพ PA เห็นตั้งแต่ C7 ถึงเชิงกราน ปรับความสว่าง คอนทราสต์ และซูมได้จากแถบเครื่องมือ ภาพนี้เป็นภาพจำลองจึงไม่มีข้อมูลผู้ป่วย และทราบค่าคำตอบที่แท้จริง','Confirm it is a PA view from C7 to the pelvis. Adjust brightness, contrast and zoom in the toolbar. This is a simulated film, so there is no patient data and the true answer is known.']},
+ {tool:'cal',t:['Calibration','Calibration'],d:['คลิกปลายทั้งสองข้างของแถบ 100 mm ที่มุมล่างซ้าย แล้วกด "ใช้ค่านี้" ค่า Cobb angle ไม่ขึ้นกับการคาลิเบรต แต่ค่าที่เป็นมิลลิเมตร เช่น coronal balance ต้องใช้','Click both ends of the 100 mm bar at the lower left, then Apply. The Cobb angle does not depend on calibration, but millimetre values such as coronal balance do.'],check:()=>{if(!S.ppm)return['warn',L('ยังไม่ได้กดใช้ค่าคาลิเบรต','Calibration not applied yet')];const e=Math.abs(S.ppm-PPM)/PPM*100;return e<=3?['ok',L(`ดีมาก คลาดเคลื่อน ${e.toFixed(1)}%`,`Good: ${e.toFixed(1)}% off`)]:['bad',L(`คลาดเคลื่อน ${e.toFixed(1)}% ลองซูมแล้วคลิกตรงขีดปลายให้แม่นขึ้น`,`${e.toFixed(1)}% off. Zoom in and click exactly on the end ticks.`)]}},
+ {tool:'apex',t:['หา apical vertebra ของ major curve','Find the apical vertebra of the major curve'],d:['apical vertebra คือ vertebra ที่เบี่ยงออกจากแนวกลาง (lateral deviation) มากที่สุดและเอียงน้อยที่สุด คลิกที่กลางตัวกระดูกนั้น','The apical vertebra is the vertebra most displaced from the midline and least tilted. Click the centre of its body.'],check:()=>{const R=refOf(S.cur);if(!S.ann.apex)return['warn',L('ยังไม่ได้คลิก apical vertebra','Click the apical vertebra first')];const n=nearestLevel(S.ann.apex),d=Math.abs(LEVELS.indexOf(n)-LEVELS.indexOf(R.apex));return d===0?['ok',L(`ถูกต้อง apical vertebra คือ ${R.apex} (${R.region})`,`Correct: the apical vertebra is ${R.apex} (${R.region})`)]:d===1?['warn',L(`ใกล้แล้ว คุณเลือก ${n} ชิ้นถัดไปเบี่ยงออกมากกว่า`,`Close: you chose ${n}; a neighbour is more displaced`)]:['bad',L(`คุณเลือก ${n} ลองหาชิ้นที่อยู่ห่างจากแนวกลางมากที่สุด`,`You chose ${n}. Look for the vertebra farthest from the midline.`)]}},
+ {tool:'l1',t:['Upper end vertebra','Upper end vertebra'],d:['ไล่ขึ้นจาก apex หา vertebra ที่ superior endplate เอียงเข้าหา concave side ของโค้งมากที่สุด (most tilted vertebra) vertebra ที่อยู่เหนือขึ้นไปจะเริ่มเอียงน้อยลง ใช้เครื่องมือ Upper endplate (UEV) ลากเส้นตาม superior endplate ของ vertebra นั้น หรือคลิกสองจุด','Work upward from the apex to the vertebra whose superior endplate tilts most toward the concavity; the next one up tilts less. Drag a line along that superior endplate, or click two points.'],check:()=>{const R=refOf(S.cur);if(!S.ann.l1)return['warn',L('ยังไม่ได้วาด upper endplate line','Draw the upper endplate line first')];const d=LEVELS.indexOf(S.ann.uev)-LEVELS.indexOf(R.uev);return d===0?['ok',L(`ถูกต้อง upper end vertebra คือ ${R.uev}`,`Correct: the upper end vertebra is ${R.uev}`)]:['bad',d>0?L('Vertebra ที่เลือกใกล้ apex ของโค้งเกินไป ลองขึ้นไปอีก','Too close to the apex: move up'):L('Vertebra ที่เลือกสูงเกินไป ลองลงมา','Too high: move down')]}},
+ {tool:'l2',t:['Lower end vertebra','Lower end vertebra'],d:['ไล่ลงจาก apex หา vertebra ที่ inferior endplate เอียงมากที่สุด ใช้เครื่องมือ Lower endplate (LEV) ลากเส้นตาม inferior endplate ของ vertebra นั้น','Work downward from the apex to the most tilted vertebra and draw along its inferior endplate.'],check:()=>{const R=refOf(S.cur);if(!S.ann.l2)return['warn',L('ยังไม่ได้วาด lower endplate line','Draw the lower endplate line first')];const d=LEVELS.indexOf(S.ann.lev)-LEVELS.indexOf(R.lev);return d===0?['ok',L(`ถูกต้อง lower end vertebra คือ ${R.lev}`,`Correct: the lower end vertebra is ${R.lev}`)]:['bad',d<0?L('Vertebra ที่เลือกใกล้ apex ของโค้งเกินไป ลองลงไปอีก','Too close to the apex: move down'):L('Vertebra ที่เลือกต่ำเกินไป ลองขึ้นมา','Too low: move up')]}},
+ {tool:'q1',t:['สร้าง perpendicular line','Draw the perpendiculars'],d:['ใช้ ⊥ Perpendicular (UEV) ลาก perpendicular line ออกจาก upper endplate lineไปทาง concave side ของโค้ง แล้วใช้ ⊥ Perpendicular (LEV) ลากจาก lower endplate line ให้สองเส้นตัดกันบนฟิล์ม ปุ่ม "set square 90°" ทำหน้าที่เหมือน set square จริง ปิดได้ถ้าอยากฝึกวาดมุมฉากเอง','Use Perpendicular (UEV) to draw a line at right angles from the upper endplate line toward the concavity, then Perpendicular (LEV) from the lower line, so the two meet on the film. "Set square 90°" acts like a real set square; turn it off to practise drawing the right angle yourself.'],check:()=>{const A=S.ann;if(!A.q1||!A.q2)return['warn',L('ยังลาก perpendicular line ไม่ครบสองเส้น','Draw both perpendiculars first')];const d=Math.max(90-cobbOf(A.q1,A.l1),90-cobbOf(A.q2,A.l2));if(!xsect(A.q1,A.q2))return['bad',L('perpendicular line ทั้งสองขนานกัน','The perpendiculars are parallel')];return d<=1?['ok',L('ตั้งฉากดีแล้ว ต่อไปวัดมุมที่จุดตัด','Square. Next, measure the angle where they meet.')]:['bad',L(`perpendicular line เบี่ยงจาก 90° อยู่ ${d.toFixed(1)}° ลองเปิด set square หรือปรับปลายเส้น`,`A perpendicular is ${d.toFixed(1)}° off 90°. Use the set square or adjust the end point.`)]}},
+ {tool:'prot',t:['วัดมุมด้วย protractor','Measure with the protractor'],d:['ใช้เครื่องมือ protractor คลิกวางจุดศูนย์กลางที่จุดตัดของ perpendicular line ลากจุดกลมที่ปลายฐานเพื่อหมุนให้แนว 0° ทับ perpendicular line เส้นหนึ่ง แล้วอ่านค่าตรงที่ perpendicular line อีกเส้นผ่านขอบสเกล ใช้สเกลที่เริ่มนับ 0° จากเส้นฐานของคุณ แล้วพิมพ์ค่าในช่องด้านล่าง','Choose Protractor and click to put its centre on the intersection of the perpendiculars. Drag the round handle at the end of the baseline so 0° lies along one perpendicular, then read where the other perpendicular crosses the scale. Use the scale that counts from 0° on your baseline, and type the value below.'],check:()=>{const C=construction();if(!S.ann.prot)return['warn',L('ยังไม่ได้วาง protractor','Place the protractor first')];if(C.pdist!=null&&C.pdist>12)return['warn',L('จุดศูนย์กลาง protractor ยังไม่อยู่ที่จุดตัดของ perpendicular line','The protractor centre is not on the intersection yet')];if(C.readErr==null)return['warn',L('พิมพ์ค่าที่อ่านได้ก่อน','Type your reading first')];if(C.suppl)return['bad',L('น่าจะอ่านผิดสเกล ค่าที่ได้คือมุมประกอบ (180° − θ) ให้อ่านสเกลที่ 0° อยู่บนเส้นฐาน','You probably read the wrong scale and got the supplement (180° − θ). Read the scale with 0° on the baseline.')];return C.readErr<=1?['ok',L('อ่านค่าตรงกับมุมที่คุณสร้างไว้','Your reading matches your construction')]:C.readErr<=3?['warn',L('ใกล้เคียง ซูมเข้าแล้วตรวจแนวฐานกับจุดที่เส้นตัดสเกลอีกครั้ง','Close. Zoom in and recheck the baseline and where the line crosses the scale.')]:['bad',L('ค่าที่อ่านยังไม่ตรงกับมุมที่คุณสร้าง ตรวจว่าแนวฐานทับ perpendicular line เส้นหนึ่งพอดี','Your reading does not match your construction. Check the baseline lies exactly on one perpendicular.')]}},
+ {tool:'pan',t:['แปลผลและส่งคำตอบ','Interpret and submit'],d:['เลือกกลุ่มความรุนแรงจากค่าที่คุณวัดได้ แล้วกดส่งคำตอบ แอปจะเฉลยค่าอ้างอิงและบอกว่าความคลาดเคลื่อนมาจากขั้นไหน ระหว่างการเลือกระดับ การลากเส้น การสร้าง perpendicular line หรือการอ่าน protractor','Choose the severity band for your value and submit. The app then reveals the reference and shows whether any error came from the level choice, the lines, the perpendiculars or the protractor reading.'],submit:true},
+ {tool:'c7',t:['Coronal balance และเชิงกราน ด้วย ruler','Coronal balance and pelvis with the ruler'],d:['ใช้ C7 centroid คลิกจุดกึ่งกลางของ C7 vertebral body และ S1 midpoint คลิกจุดกึ่งกลางของ S1 superior endplate จะได้C7 plumb line (C7PL) และ CSVL จากนั้นเลือก ruler วางให้ตั้งฉากกับเส้นทั้งสอง (ruler จะดูดเข้าแนวราบเมื่อใกล้) อ่านระยะห่างเป็น mm แล้วพิมพ์ค่าและบอกว่า C7 อยู่ทางไหนของ CSVL สำหรับ pelvic obliquity ใช้ Pelvic level lines ลากเส้นแนวราบ 2 เส้น เส้นละข้าง ให้สัมผัสจุดสูงสุดของ iliac crest ซ้ายและขวา แล้วใช้ ruler ในแนวดิ่งวัดระยะห่างระหว่างสองเส้น (ถ้าเส้นทับกันแปลว่า pelvis อยู่ในระดับเดียวกัน)','Use C7 centroid on the centre of the C7 vertebral body and S1 midpoint on the midpoint of the S1 superior endplate to get the C7 plumb line (C7PL) and CSVL. Then take the ruler, lay it across both lines (it snaps level when close), read the gap in mm, type it and say which side of the CSVL C7 lies. For pelvic obliquity, use Pelvic level lines to draw two horizontal lines, one touching the top of each iliac crest, then hold the ruler vertically and measure the distance between them (if the lines coincide, the pelvis is level).'],check:()=>{const R=refOf(S.cur),m=meas();if(m.c7==null&&m.pelmm==null)return['warn',L('ยังไม่ได้พิมพ์ค่าที่วัดด้วย ruler','Type the values you measured with the ruler')];const out=[];let ok=true;if(m.c7!=null){const e=Math.abs(m.c7-R.c7);ok=ok&&e<=5&&!!m.c7side;out.push(e<=5?L('C7–CSVL ใกล้เคียงค่าอ้างอิง','C7–CSVL close to the reference'):L(`C7–CSVL ต่างจากค่าอ้างอิงเกิน 5 mm${m.c7side?'':' และยังไม่ได้ระบุด้าน'}`,`C7–CSVL more than 5 mm off${m.c7side?'':', and side not given'}`))}if(m.pelmm!=null){const e=Math.abs(m.pelmm-R.pelmm);ok=ok&&e<=3;out.push(e<=3?L('ความสูงเชิงกรานใกล้เคียง','Pelvic height difference close'):L('ความสูงเชิงกรานต่างเกิน 3 mm','Pelvic height difference more than 3 mm off'))}return[ok?'ok':'warn',out.join(' · ')]}}
+];
+
+/* ---------- panels ---------- */
+function renderPanel(){const a=$('#panel');let h='';
+  if(S.mode==='real')h=pReal();else if(S.mode==='auto')h=pAuto();else if(S.mode==='learn')h=pLearn();else if(S.mode==='practice')h=pPractice();else if(S.mode==='test')h=pTest();else if(S.mode==='instructor')h=pInstructor();else if(S.mode==='results')h=pResults();else h=pAbout();
+  const st=a.scrollTop;a.innerHTML=h+`<p class="disc">${L('ต้นแบบเพื่อการศึกษา ไม่ใช้เพื่อวินิจฉัยหรือวางแผนการรักษาผู้ป่วย','Educational prototype. Not for patient diagnosis or treatment.')} · v${VERSION}</p>`;a.scrollTop=st;setHint();tick()}
+function pLearn(){const st=STEPS[S.step],R=refOf(S.cur);
+  return`${caseHead()}<div class="steps">${STEPS.map((_,i)=>`<i class="${i===S.step?'on':i<S.step?'dn':''}"></i>`).join('')}</div>
+  <p class="note">${L('ขั้นที่','Step')} ${S.step+1}/${STEPS.length}</p><h2>${esc(L(...st.t))}</h2><p>${esc(L(...st.d))}</p>
+  ${S.stepMsg?`<div class="msg ${S.stepMsg[0]}">${esc(S.stepMsg[1])}</div>`:''}
+  <div class="btns">${S.step>0?`<button class="btn" data-act="step-prev">${L('ย้อนกลับ','Back')}</button>`:''}${st.check?`<button class="btn" data-act="step-check">${L('ตรวจคำตอบ','Check')}</button>`:''}${st.submit?`<button class="btn pri" data-act="submit">${L('ส่งคำตอบ','Submit')}</button>`:''}${S.step<STEPS.length-1?`<button class="btn ${st.submit?'':'pri'}" data-act="step-next">${L('ขั้นต่อไป','Next')}</button>`:`<button class="btn pri" data-act="learn-new">${L('เริ่มเคสใหม่','New case')}</button>`}</div>
+  ${S.step>=2&&S.step<=4&&R?`<button class="btn sm" data-act="toggle-tilt">${S.showTilt?L('ซ่อนคำใบ้','Hide hint'):L('คำใบ้: กราฟความเอียง','Hint: tilt chart')}</button>${S.showTilt&&!S.fb?tiltChart(R):''}`:''}
+  ${S.step>=3?measBlock():''}${S.fb?fbBlock():''}`}
+function pPractice(){const P=S.prac,lib=S.lib.filter(k=>k.set==='practice');
+  return`<h2>${L('ฝึกวัดพร้อม feedback','Practice with feedback')}</h2><p class="note">${L('ฝึกซ้ำได้ไม่จำกัด ทุกเคสมีค่าคำตอบอ้างอิงและบอกจุดที่ผิด','Unlimited repetitions. Every case has a reference answer and explains what went wrong.')}</p>
+  <div class="card"><div class="row2"><label class="f">${L('ระดับความยาก','Difficulty')}<select data-f="pdiff">${[['easy',L('ง่าย','Easy')],['medium',L('ปานกลาง','Medium')],['hard',L('ยาก','Hard')]].map(([v,t])=>`<option value="${v}" ${P.diff===v?'selected':''}>${t}</option>`).join('')}</select></label>
+  <label class="f">${L('รูปแบบโค้ง','Curve pattern')}<select data-f="ppat"><option value="any">${L('สุ่ม','Random')}</option>${Object.keys(PAT).map(p=>`<option value="${p}" ${P.pat===p?'selected':''}>${esc(patName(p))}</option>`).join('')}</select></label></div>
+  <div class="btns"><button class="btn pri" data-act="newgen">${L('สร้างเคสจำลองใหม่','New simulated case')}</button>${lib.length?`<button class="btn" data-act="libprac">${L('เคสฝึกจากอาจารย์','Instructor practice case')} (${lib.length})</button>`:''}</div>
+  <p class="note">${L('ยากขึ้น = ภาพคมน้อยลง ชิ้นข้าง end vertebra เอียงใกล้เคียงกัน มีโค้งคู่ ลำตัวเอียงและเชิงกรานเอียงมากขึ้น','Harder = noisier film, neighbours of the end vertebra tilt almost as much, double curves, more trunk shift and pelvic tilt.')}</p></div>
+  ${S.cur?caseHead()+measBlock()+`<div class="btns"><button class="btn pri" data-act="submit" ${S.fb?'disabled':''}>${L('ส่งคำตอบ','Submit')}</button>${S.fb?`<button class="btn" data-act="newgen">${L('เคสต่อไป','Next case')}</button>`:''}</div>`+fbBlock():''}`}
+function pTest(){const T=S.test;
+  if(!T)return`<h2>${L('โหมดทดสอบ','Test mode')}</h2><p>${L('ใช้สำหรับการวัดก่อนและหลังการฝึก และการทดสอบการคงอยู่ของทักษะ ระหว่างทำจะไม่มี feedback และไม่แสดงชื่อระดับ ระบบจะจับเวลาแต่ละเคส','For pre-, post- and retention testing. No feedback or level labels are shown, and each case is timed.')}</p>
+  <div class="card"><label class="f">${L('รหัสนิรนามของผู้เข้าร่วม (ตามที่สร้างตอนปฐมนิเทศ)','Participant anonymous code (created at orientation)')}<input type="text" data-f="code" value="${esc(S.code)}" autocomplete="off" maxlength="24"></label>
+  <label class="f">${L('ชุดภาพ','Image set')}<select id="tset">${['pre','post','retention','practice'].map(s=>`<option value="${s}">${s} (${S.lib.filter(k=>k.set===s).length})</option>`).join('')}</select></label>
+  <button class="btn pri" data-act="test-start">${L('เริ่มทดสอบ','Start test')}</button></div>
+  <p class="note">${L('ลำดับภาพสุ่มตามรหัสผู้เข้าร่วม ผลจะบันทึกในเบราว์เซอร์นี้ และส่งออกเป็น CSV ได้ที่แท็บผลลัพธ์','Image order is shuffled per participant code. Results stay in this browser and can be exported as CSV from Results.')}</p>`;
+  if(T.done)return`<h2>${L('ทำครบแล้ว','All done')}</h2><div class="msg ok">${L(`บันทึก ${T.q.length} เคสของรหัส ${S.code} เรียบร้อย`,`Saved ${T.q.length} cases for code ${S.code}.`)}</div><div class="btns"><button class="btn pri" data-act="rec-export">${L('ส่งออก CSV','Export CSV')}</button><button class="btn" data-act="test-again">${L('ทำชุดอื่น','Another set')}</button></div>`;
+  return`<p class="note">${L('รหัส','Code')} ${esc(S.code)} · ${esc(T.set)} · ${L('เคส','case')} ${T.i+1}/${T.q.length}</p>${caseHead()}${measBlock()}${S.tmsg?`<div class="msg warn">${esc(S.tmsg)}</div>`:''}<div class="btns"><button class="btn pri" data-act="test-next">${T.i+1<T.q.length?L('บันทึกและไปเคสถัดไป','Save and next'):L('บันทึกและจบ','Save and finish')}</button></div>`}
+function pInstructor(){const k=S.cur,sets=['practice','pre','post','retention'],R=k?refOf(k):null;
+  const list=sets.map(s=>{const ks=S.lib.filter(x=>x.set===s);return`<h3>${esc(s)} <span class="note">(${ks.length})</span></h3>`+(ks.length?ks.map(x=>{const r=refOf(x);return`<div class="libitem ${k&&k.id===x.id?'cur':''}"><span class="t">${esc(x.title)} · ${esc(patName(x.kind==='phantom'?x.params.pattern:x.pattern))} · ${r&&r.cobb!=null?rd(r.cobb)+'°':L('ยังไม่มีค่าอ้างอิง','no reference')}</span><button class="btn sm" data-act="lib-open" data-id="${esc(x.id)}">${L('เปิด','Open')}</button><button class="btn sm" data-act="lib-del" data-id="${esc(x.id)}" aria-label="delete">✕</button></div>`}).join(''):`<p class="note">—</p>`)}).join('');
+  let refEd='';
+  if(k&&k.kind==='image'){const Rf=k.ref||{},m=meas();refEd=`<div class="card"><h3 style="margin-top:0">${L('ค่าอ้างอิงจากผู้เชี่ยวชาญ 2 คน','Two-assessor reference')}</h3><p class="note">${L('ให้ผู้ประเมินแต่ละคนวาดเส้นและเลือกระดับบนภาพนี้เอง แล้วกดบันทึกในช่องของตน','Each assessor draws the lines and selects levels on this image, then saves into their own slot.')}</p>
+  <dl class="kv"><dt>${L('ขณะนี้บนภาพ','On screen now')}</dt><dd>${m.cobb==null?'—':m.cobb.toFixed(1)+'°'} ${esc(m.uev||'')}–${esc(m.lev||'')}</dd><dt>${L('ผู้ประเมิน 1','Assessor 1')}</dt><dd>${Rf.r1?`${rd(Rf.r1.cobb)}° ${esc(Rf.r1.uev)}–${esc(Rf.r1.lev)}`:'—'}</dd><dt>${L('ผู้ประเมิน 2','Assessor 2')}</dt><dd>${Rf.r2?`${rd(Rf.r2.cobb)}° ${esc(Rf.r2.uev)}–${esc(Rf.r2.lev)}`:'—'}</dd><dt>${L('ค่าที่ใช้','Reference used')}</dt><dd>${R&&R.cobb!=null?rd(R.cobb)+'°':'—'}</dd></dl>
+  <div class="btns"><button class="btn sm" data-act="r-save" data-r="r1">${L('บันทึกเป็นผู้ประเมิน 1','Save as assessor 1')}</button><button class="btn sm" data-act="r-save" data-r="r2">${L('บันทึกเป็นผู้ประเมิน 2','Save as assessor 2')}</button></div>
+  ${R&&R.disagree?`<div class="msg warn">${L('ผู้ประเมินต่างกันเกิน 5° หรือเลือกระดับไม่ตรงกัน ให้หาข้อสรุปร่วมแล้วใส่ค่า consensus','Assessors differ by more than 5° or chose different levels. Agree a consensus and enter it.')}</div><div class="row3"><label class="f">Cobb<input type="number" step="0.1" id="cc" value="${Rf.cons?.cobb??''}"></label><label class="f">UEV<select id="cu">${opt(Rf.cons?.uev)}</select></label><label class="f">LEV<select id="cl">${opt(Rf.cons?.lev)}</select></label></div><button class="btn sm pri" data-act="cons-save">${L('บันทึก consensus','Save consensus')}</button>`:''}
+  <div class="row2" style="margin-top:10px"><label class="f">${L('รูปแบบโค้ง (ใช้จับคู่ชุดภาพ)','Curve pattern (for set pairing)')}<select data-f="kpat"><option value="">—</option>${Object.keys(PAT).map(p=>`<option value="${p}" ${k.pattern===p?'selected':''}>${esc(patName(p))}</option>`).join('')}</select></label><label class="f">${L('ชุด','Set')}<select data-f="kset">${sets.map(s=>`<option ${k.set===s?'selected':''}>${s}</option>`).join('')}</select></label></div></div>`}
+  else if(k&&R)refEd=`<div class="card"><b>${esc(k.title)}</b><dl class="kv"><dt>${L('ค่าอ้างอิง (คำนวณจากแบบจำลอง)','Reference (computed from model)')}</dt><dd>${rd(R.cobb)}° ${esc(R.uev)}–${esc(R.lev)}</dd><dt>Apical vertebra</dt><dd>${esc(R.apex)} · ${esc(R.region)}</dd><dt>Coronal balance (C7PL–CSVL)</dt><dd>${Math.abs(R.c7).toFixed(1)} mm</dd><dt>Pelvic obliquity</dt><dd>${R.pel.toFixed(1)}°</dd></dl><button class="btn sm" data-act="toggle-ref">${S.showRef?L('ซ่อนเส้นอ้างอิง','Hide reference'):L('แสดงเส้นอ้างอิง','Show reference')}</button></div>`;
+  return`<h2>${L('โหมดอาจารย์','Instructor')}</h2><p class="note">${L('จัดคลังเคส ใส่ค่าอ้างอิง ตรวจความเท่าเทียมของชุด pre/post/retention และแจกเป็น case pack','Manage cases, enter references, check pre/post/retention equivalence, and share a case pack.')}</p>${refEd}
+  <div class="card"><h3 style="margin-top:0">${L('เพิ่มภาพเอกซเรย์ (จาก dataset สาธารณะที่ไม่ระบุตัวตน)','Add a radiograph (from a de-identified public dataset)')}</h3><p class="note">${L('ภาพประมวลผลในเบราว์เซอร์นี้เท่านั้น ไม่ถูกส่งออกไปที่ใด ห้ามใช้ภาพจาก PACS หรือภาพที่ระบุตัวผู้ป่วยได้','Images are processed only in this browser and are not sent anywhere. Do not use PACS or identifiable images.')}</p>
+  <label class="f">${L('ชุด','Set')}<select data-f="gset">${sets.map(s=>`<option ${S.gen.set===s?'selected':''}>${s}</option>`).join('')}</select></label><label class="btn" style="display:inline-flex;align-items:center">${L('เลือกไฟล์ภาพ','Choose image')}<input type="file" accept="image/*" data-f="upimg" hidden></label>
+  <h3>${L('หรือเพิ่มภาพจำลอง','Or add a simulated case')}</h3><div class="row3"><label class="f">${L('รูปแบบ','Pattern')}<select data-f="gpat">${Object.keys(PAT).map(p=>`<option value="${p}" ${S.gen.pat===p?'selected':''}>${p}</option>`).join('')}</select></label><label class="f">Cobb (°)<input type="number" data-f="gang" min="10" max="70" value="${S.gen.ang}"></label><label class="f">${L('คุณภาพภาพ','Film quality')}<select data-f="gq">${['good','fair','poor'].map(q=>`<option ${S.gen.q===q?'selected':''}>${q}</option>`).join('')}</select></label></div><button class="btn pri" data-act="lib-addgen">${L('เพิ่มเคสจำลอง','Add simulated case')}</button></div>
+  <div class="card"><h3 style="margin-top:0">${L('ความเท่าเทียมของชุดภาพ','Set equivalence')}</h3>${pairTable()}</div>
+  <div class="card"><h3 style="margin-top:0">Case pack</h3><p class="note">${L('ส่งออกคลังเคสเป็นไฟล์เดียวเพื่อแจกให้นักศึกษานำเข้า ทุกเครื่องจะได้ภาพและลำดับเดียวกัน','Export the library as one file for students to import, so every device uses the same cases.')}</p><div class="btns"><button class="btn" data-act="lib-export">${L('ส่งออก','Export')}</button><label class="btn" style="display:inline-flex;align-items:center">${L('นำเข้า','Import')}<input type="file" accept=".json,application/json" data-f="packfile" hidden></label><button class="btn" data-act="lib-reset">${L('คืนค่าคลังเริ่มต้น','Restore default library')}</button></div></div>
+  ${list}`}
+function pairTable(){const g=s=>S.lib.filter(k=>k.set===s),pre=g('pre'),post=g('post'),ret=g('retention'),n=Math.max(pre.length,post.length,ret.length);if(!n)return`<p class="note">—</p>`;
+  const pt=k=>k?(k.kind==='phantom'?k.params.pattern:k.pattern||'?'):'',cb=k=>{const r=k&&refOf(k);return r&&r.cobb!=null?r.cobb:null};let rows='';
+  for(let i=0;i<n;i++){const ks=[pre[i],post[i],ret[i]],cs=ks.map(cb).filter(x=>x!=null),ps=ks.filter(Boolean).map(pt),rng2=cs.length>1?Math.max(...cs)-Math.min(...cs):0,okP=new Set(ps).size===1,ok=okP&&rng2<=5&&ks.every(Boolean);
+    rows+=`<tr><td>${i+1}</td>${ks.map(k=>`<td class="n">${k?esc(pt(k))+' '+(cb(k)!=null?rd(cb(k))+'°':'—'):'—'}</td>`).join('')}<td class="n">${rd(rng2)}°</td><td>${ok?'✓':'<b style="color:var(--bad)">✕</b>'}</td></tr>`}
+  return`<div class="scroll"><table><thead><tr><th>#</th><th class="n">Pre</th><th class="n">Post</th><th class="n">Retention</th><th class="n">${L('ช่วงต่าง','Range')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">${L('เกณฑ์ตาม protocol: รูปแบบโค้งเดียวกัน และมุมโค้งหลักต่างกันไม่เกิน ±5° (เรียงจับคู่ตามลำดับในคลัง)','Protocol criteria: same curve pattern and major curve within ±5° (paired by order in the library).')}</p>`}
+function stats(rs){const nums=a=>a.map(Number).filter(x=>!isNaN(x)&&x!=='' ),mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null,sd=a=>{if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))},med=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),h=b.length>>1;return b.length%2?b[h]:(b[h-1]+b[h])/2};
+  const e=nums(rs.map(r=>r.abs_err).filter(x=>x!=='')),t=nums(rs.map(r=>r.time_s).filter(x=>x!=='')),w=rs.filter(r=>r.within5!==''),u=rs.filter(r=>r.uev_diff!==''),l=rs.filter(r=>r.lev_diff!=='');
+  const re=nums(rs.map(r=>r.read_err).filter(x=>x!==undefined&&x!==''));
+  return{re:mean(re),n:rs.length,p:new Set(rs.map(r=>r.code||'—')).size,err:mean(e),sd:sd(e),w5:w.length?w.filter(r=>+r.within5===1).length/w.length*100:null,ue:u.length?u.filter(r=>+r.uev_diff===0).length/u.length*100:null,le:l.length?l.filter(r=>+r.lev_diff===0).length/l.length*100:null,t:med(t)}}
+function pResults(){const all=[...S.records,...S.imported],use=all.filter(r=>S.incPrac||r.mode==='test'),sets=['pre','post','retention','practice'],st=sets.map(s=>[s,stats(use.filter(r=>r.set===s))]).filter(([,x])=>x.n);
+  const f=(x,d=1,u='')=>x==null?'—':x.toFixed(d)+u,mx=Math.max(1,...st.map(([,x])=>x.err||0));
+  const codes=[...new Set(use.map(r=>r.code||'—'))];
+  return`<h2>${L('ผลลัพธ์','Results')}</h2><p>${L(`ในเบราว์เซอร์นี้ ${S.records.length} รายการ · นำเข้า ${S.imported.length} รายการ`,`${S.records.length} records in this browser · ${S.imported.length} imported`)}</p>
+  <div class="btns"><button class="btn pri" data-act="rec-export">${L('ส่งออก CSV ของเครื่องนี้','Export this browser’s CSV')}</button><label class="btn" style="display:inline-flex;align-items:center">${L('นำเข้า CSV ของนักศึกษา','Import student CSVs')}<input type="file" accept=".csv,text/csv" multiple data-f="csvfile" hidden></label>${S.imported.length?`<button class="btn" data-act="imp-clear">${L('ล้างข้อมูลที่นำเข้า','Clear imported')}</button>`:''}<button class="btn" data-act="rec-clear">${L('ลบข้อมูลในเครื่องนี้','Delete this browser’s records')}</button></div>
+  <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0"><input type="checkbox" data-f="incprac" ${S.incPrac?'checked':''}> ${L('รวมข้อมูลจากโหมดฝึกและเรียน (ค่าเริ่มต้นนับเฉพาะโหมดทดสอบ)','Include Practice and Learn records (default counts Test mode only)')}</label>
+  ${st.length?`<div class="grid2"><div><h3>${L('ค่าคลาดเคลื่อนเฉลี่ย (|Δ| องศา)','Mean absolute error (°)')}</h3><div class="bars">${st.map(([s,x])=>`<div class="r"><span>${esc(s)}</span><i><b style="width:${(x.err||0)/mx*100}%"></b></i><em>${f(x.err)}</em></div>`).join('')}</div></div>
+  <div><h3>${L('สรุปรายชุด','Summary by set')}</h3><div class="scroll"><table><thead><tr><th>${L('ชุด','Set')}</th><th class="n">n</th><th class="n">${L('คน','People')}</th><th class="n">|Δ| ± SD</th><th class="n">≤5°</th><th class="n">UEV ✓</th><th class="n">LEV ✓</th><th class="n">${L('อ่านคลาด','Reading err')}</th><th class="n">${L('เวลา (มัธยฐาน)','Median time')}</th></tr></thead><tbody>${st.map(([s,x])=>`<tr><td>${esc(s)}${x.p<5?' <span title="n<5" style="color:var(--warn)">⚠</span>':''}</td><td class="n">${x.n}</td><td class="n">${x.p}</td><td class="n">${f(x.err)} ± ${f(x.sd)}</td><td class="n">${f(x.w5,0,'%')}</td><td class="n">${f(x.ue,0,'%')}</td><td class="n">${f(x.le,0,'%')}</td><td class="n">${f(x.re)}</td><td class="n">${f(x.t,0,' s')}</td></tr>`).join('')}</tbody></table></div>
+  ${st.some(([,x])=>x.p<5)?`<p class="note">⚠ ${L('มีผู้เข้าร่วมน้อยกว่า 5 คน protocol กำหนดไม่ให้รายงานกลุ่มย่อยขนาดนี้','Fewer than 5 participants: the protocol does not report cells this small.')}</p>`:''}</div></div>
+  <h3>${L('รายผู้เข้าร่วม: |Δ| เฉลี่ยต่อชุด','By participant: mean |Δ| per set')}</h3><div class="scroll"><table><thead><tr><th>${L('รหัส','Code')}</th>${sets.map(s=>`<th class="n">${s}</th>`).join('')}</tr></thead><tbody>${codes.map(c=>`<tr><td>${esc(c)}</td>${sets.map(s=>{const x=stats(use.filter(r=>(r.code||'—')===c&&r.set===s));return`<td class="n">${x.n?f(x.err):'—'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="card">${L('ยังไม่มีข้อมูล ทำแบบทดสอบในโหมดทดสอบ หรือนำเข้า CSV ของนักศึกษา','No data yet. Complete a Test, or import student CSVs.')}</div>`}`}
+function pAbout(){return`<div class="about"><h2>${L('ฝึกตัดสินใจทางกายวิภาค ไม่ใช่ให้แอปตัดสินใจแทน','Train the anatomical decision instead of automating it')}</h2>
+  <p style="max-width:70ch">${L('CobbMeasure Pro Edu เป็นร่างเวอร์ชันถัดไปของ CobbMeasure Pro สำหรับการศึกษาแบบมีกลุ่มควบคุม ต่อยอดจาก pilot usability study (proposal ฉบับ 14 ก.ย. 2026) ซึ่งเสนอว่าการศึกษาต่อไปควรมีการฝึกซ้ำและทดสอบการคงอยู่ของทักษะ เวอร์ชัน pilot ที่ใช้เก็บข้อมูลอยู่ยังล็อกไว้ตามเดิม','CobbMeasure Pro Edu is a draft of the next CobbMeasure Pro version for the controlled study that follows the pilot usability study (proposal of 14 Sept 2026), which calls for repeated practice and delayed retention testing. The pilot version used for data collection stays locked.')}</p>
+  <div class="grid2"><div class="card"><h3 style="margin-top:0">${L('หลักการออกแบบที่ตรงกับงานวิจัย','Design principles from the research')}</h3><ul style="padding-left:18px">
+  <li>${L('นักศึกษาเลือก end vertebra และวางเส้น endplate เอง แอปไม่ตรวจจับอัตโนมัติ','Students choose the end vertebrae and place the endplate lines; nothing is auto-detected.')}</li>
+  <li>${L('แอปไม่คำนวณ Cobb angle ให้ นักศึกษาวัดด้วยวิธีดั้งเดิม คือลากเส้นตาม endplate สร้าง perpendicular line วาง protractor แล้วอ่านค่าเอง','The app never calculates the Cobb angle. Students use the traditional method: draw endplate lines, construct perpendiculars, place a protractor and read the value themselves.')}</li><li>${L('มี ruler และ protractor เสมือนให้หยิบ วาง หมุน และอ่านเอง ใช้วัด Cobb angle, coronal balance และความสูงของเชิงกราน','A virtual ruler and protractor to pick up, place, rotate and read, for the Cobb angle, coronal balance and pelvic height.')}</li><li>${L('ลำดับการเรียน: เรียนทีละขั้น → ฝึกพร้อม feedback → วัดภาพจริง → Automate ซึ่งเป็นขั้นสุดท้ายหลังจากวัดด้วยมือได้แล้ว','Learning path: Learn → Practice → Real film → Automate, which comes last, after manual competence.')}</li><li>${L('หลังส่งคำตอบ แยกที่มาของความคลาดเคลื่อนเป็น 5 ขั้น: เลือก end vertebra, ลากเส้น, สร้าง perpendicular line, อ่าน protractor (รวมการอ่านผิดสเกล) และการแปลผล','After submission, error is broken into five steps: end vertebra choice, line placement, perpendiculars, protractor reading (including reading the wrong scale) and interpretation.')}</li>
+  <li>${L('ฝึกซ้ำได้ไม่จำกัดพร้อม feedback เพราะทักษะนี้ต้องใช้การวัดมากกว่า 20–30 ครั้ง','Unlimited practice with feedback, since competence needs more than 20–30 measurements.')}</li>
+  <li>${L('ชุด pre/post/retention จับคู่ตามรูปแบบโค้งและมุมต่างกันไม่เกิน ±5°','Pre/post/retention sets paired by curve pattern within ±5°.')}</li>
+  <li>${L('ค่าอ้างอิงจากผู้ประเมิน 2 คนพร้อมขั้นตอน consensus','Two-assessor reference with a consensus step.')}</li>
+  <li>${L('บันทึกความคลาดเคลื่อน ความตรงของ end vertebra และเวลา ภายใต้รหัสนิรนาม ส่งออกเป็น CSV','Logs absolute error, end-vertebra agreement and time under an anonymous code, exported as CSV.')}</li></ul></div>
+  <div class="card"><h3 style="margin-top:0">${L('ภาพจำลองทำงานอย่างไร','How the simulated films work')}</h3><p>${L('ภาพสร้างจากแบบจำลองที่กำหนดความเอียงของ endplate ทุกระดับไว้ล่วงหน้า จึงรู้ Cobb angle, end vertebra, apex, coronal balance และ pelvic obliquity ที่แท้จริง ระดับยากปรับความคมของภาพ ความต่างของความเอียงระหว่างชิ้นข้างเคียง โค้งคู่ และการเอียงของลำตัว','Each film comes from a model with a known endplate tilt at every level, so the true Cobb angle, end vertebrae, apex, coronal balance and pelvic obliquity are known. Difficulty changes film sharpness, how close neighbouring tilts are, double curves and trunk shift.')}</p><p class="note">${L('ภาพจำลองใช้ฝึกขั้นตอน ส่วนการทดสอบในงานวิจัยควรใช้ภาพจาก dataset สาธารณะ ซึ่งเพิ่มได้ในโหมดอาจารย์','Simulated films teach the procedure. For study testing, add public-dataset radiographs in Instructor mode.')}</p></div></div>
+  <div class="card" style="max-width:720px">${installHelp()}</div>
+  <h3>${L('กลุ่มความรุนแรงที่ใช้ในแอป','Severity bands used')}</h3><p style="max-width:70ch">${L('<10° ยังไม่จัดเป็น scoliosis · 10–24° เล็กน้อย · 25–44° ปานกลาง (ช่วงที่มักพิจารณาใส่ brace ในผู้ที่ยังโตไม่สุด) · ≥45° รุนแรง (มักพิจารณาผ่าตัด) ใช้ร่วมกับ Risser และอายุเสมอ','<10° spinal asymmetry · 10–24° mild · 25–44° moderate (bracing range in skeletally immature patients) · ≥45° severe (surgical consideration). Always read with Risser stage and age.')}</p>
+  <h3>${L('เอกสารอ้างอิง','References')}</h3><ol style="font-size:14px;max-width:80ch"><li>Cobb JR. Outline for the study of scoliosis. Instr Course Lect. 1948;5:261–275.</li><li>Morrissy RT, Goldsmith GS, Hall EC, Kehl D, Cowie GH. Measurement of the Cobb angle on radiographs of patients who have scoliosis: evaluation of intrinsic error. J Bone Joint Surg Am. 1990;72(3):328–333.</li><li>Negrini S, Donzelli S, Aulisa AG, et al. 2016 SOSORT guidelines: orthopaedic and rehabilitation treatment of idiopathic scoliosis during growth. Scoliosis Spinal Disord. 2018;13:3.</li><li>Filippetti M, et al. Training for radiographic assessment of scoliosis: a pilot educational study. J Clin Med. 14:911.</li><li>Yang Z, et al. Interpretable automated Cobb angle measurement in adolescent idiopathic scoliosis using a lightweight keypoint-to-geometry network. Front Med. 13:1798211.</li></ol></div>`}
+
+const upBtn=(txt,cls,f)=>`<label class="${cls}" style="display:inline-flex;align-items:center">${txt}<input type="file" accept="image/*" data-f="${f}" hidden></label>`;
+function pReal(){const k=S.cur&&S.cur.set==='real'?S.cur:null;
+  let h=`<h2>${L('วัดภาพเอกซเรย์จริง','Measure a real radiograph')}</h2><p>${L('หลังเรียนและฝึกกับภาพจำลองแล้ว ลองวัดภาพจริงด้วยเครื่องมือชุดเดียวกัน ภาพจริงไม่มีเฉลยในแอป จึงไม่มี feedback อัตโนมัติ ให้เทียบกับอาจารย์ หรือนำไปตรวจในโหมด Automate','After learning and practising on simulated films, measure a real film with the same tools. A real film has no answer key in the app, so there is no automatic feedback: compare with your instructor, or check it in Automate.')}</p>
+  <div class="msg warn">${L('ใช้เฉพาะภาพที่ไม่ระบุตัวผู้ป่วย เช่นจาก dataset สาธารณะ ภาพประมวลผลในเบราว์เซอร์นี้เท่านั้น ไม่ถูกเก็บหรือส่งไปที่ใด','Use de-identified images only, such as from a public dataset. The image stays in this browser and is not stored or sent anywhere.')}</div>`;
+  if(!k)return h+`<div class="drop">${upBtn(L('อัปโหลดภาพเอกซเรย์','Upload a radiograph'),'btn pri','realimg')}<p class="note" style="margin:8px 0 0">JPG / PNG · ${L('ภาพ PA ทั้งแนวกระดูกสันหลัง','full-length PA spine')}</p></div>`;
+  h+=caseHead()+`<ol style="font-size:14px;padding-left:20px;margin:10px 0"><li>${L('คาลิเบรตจากวัตถุที่รู้ขนาดบนฟิล์ม ถ้าไม่มี จะวัดได้แต่มุม ไม่ได้ระยะ mm','Calibrate on an object of known size on the film; without one you can measure angles but not mm')}</li><li>${L('ลากเส้น endplate และเลือกระดับ end vertebra เอง','Draw the endplate lines and choose the end vertebra levels yourself')}</li><li>${L('สร้าง perpendicular line แล้ววัดด้วย protractor','Construct the perpendiculars and measure with the protractor')}</li><li>${L('วัด coronal balance และเชิงกรานด้วย ruler','Measure coronal balance and pelvis with the ruler')}</li></ol>`+measBlock();
+  h+=S.realSaved?`<div class="msg ok">${L('บันทึกผลการวัดแล้ว','Measurement saved')}</div><div class="btns"><button class="btn pri" data-act="to-auto">${L('ตรวจในโหมด Automate','Check in Automate')}</button><button class="btn" data-act="copy-report">${L('คัดลอกรายงาน','Copy report')}</button></div>`:`<div class="btns"><button class="btn pri" data-act="real-save">${L('บันทึกผลการวัด','Save measurement')}</button></div>`;
+  return h+`<div class="btns">${upBtn(L('อัปโหลดภาพอื่น','Upload another film'),'btn sm','realimg')}</div>`}
+function pAuto(){const k=S.cur,ph=k&&k.kind==='phantom',g=geo(),R=ph?refOf(k):null,man=meas(),f=(x,u)=>x==null?'—':(+x).toFixed(1)+u;
+  let h=`<h2>Automate</h2><p>${L('ขั้นสุดท้าย หลังจากวัดด้วยมือได้แล้ว ดูว่าคอมพิวเตอร์ได้ค่าเดียวกันอย่างไร และเทียบกับค่าที่คุณอ่านเอง','The final step, once you can measure by hand: see how the computer arrives at the same values and compare them with your own readings.')}</p>
+  <div class="btns"><button class="btn" data-act="auto-sim">${L('ภาพจำลองใหม่','New simulated film')}</button>${upBtn(L('อัปโหลดภาพจริง','Upload a real film'),'btn','autoimg')}</div>`;
+  if(!k)return h;h+=caseHead();
+  if(ph){h+=`<div class="card"><h3 style="margin-top:0">${L('ตรวจจับอัตโนมัติ (ภาพจำลอง)','Auto-detect (simulated film)')}</h3><button class="btn pri" data-act="auto-run">${S.autoOn?L('ซ่อนผลตรวจจับ','Hide detection'):L('ตรวจจับอัตโนมัติ','Run auto-detect')}</button>`;
+    if(S.autoOn){const m=R.m;h+=`<div class="scroll" style="margin-top:10px"><table><thead><tr><th>${L('โค้ง','Curve')}</th><th>Apical vertebra</th><th class="n">Cobb</th></tr></thead><tbody>${m.curves.map(c=>`<tr><td>${NAMES[c.u]}–${NAMES[c.l]}${c===m.major?' ★':''}</td><td>${NAMES[c.apex]} · ${c.region}</td><td class="n">${c.cobb.toFixed(1)}°</td></tr>`).join('')}</tbody></table></div>
+      <dl class="kv"><dt>${L('ความรุนแรงของ major curve (★)','Major curve (★) severity')}</dt><dd>${esc(sev(R.cobb))}</dd><dt>C7PL–CSVL</dt><dd>${esc(fmtC7x({c7:R.c7}))}</dd><dt>Pelvic obliquity</dt><dd>${R.pel.toFixed(1)}° · ${R.pelmm.toFixed(1)} mm</dd></dl>
+      <p class="note">${L('อัลกอริทึมหาชิ้นที่ endplate เอียงมากที่สุดเหนือและใต้ apex ของแต่ละโค้ง แล้วคำนวณมุมระหว่าง endplate โดยตรง ซึ่งเป็นหลักเดียวกับที่คุณทำด้วยมือ','The algorithm finds the most tilted endplates above and below each apex and computes the angle between them directly: the same rule you apply by hand.')}</p>${tiltChart(R)}`}
+    h+='</div>'}
+  else h+=`<div class="msg warn">${L('การตรวจจับกระดูกสันหลังอัตโนมัติบนภาพจริงต้องใช้โมเดล AI ที่ฝึกและ validate แล้ว ซึ่งยังไม่มีในต้นแบบนี้ (ตรงกับข้อจำกัดที่ระบุใน protocol) สำหรับภาพจริง โหมดนี้จึงคำนวณจากเส้นและจุดที่คุณวางเอง (computer-assisted)','Automatic vertebra detection on real films needs a trained and validated AI model, which this prototype does not include (the limitation noted in the protocol). For real films this mode computes from the lines and points you place (computer-assisted).')}</div>`;
+  const row=(n,a,b,u)=>`<tr><td>${n}</td><td class="n">${f(a,u)}</td><td class="n">${f(b,u)}</td><td class="n">${a!=null&&b!=null?f(Math.abs(a-b),u):'—'}</td></tr>`;
+  h+=`<div class="card"><h3 style="margin-top:0">${L('คำนวณจากเส้นและจุดของคุณ','Computed from your marks')}</h3><p class="note">${L('วางหรือปรับเส้น endplate จุด C7/S1 และ iliac crest บนภาพ ค่าคำนวณจะแสดงบนภาพทันที และเทียบกับค่าที่คุณอ่านด้วยมือ','Place or adjust the endplate lines, C7/S1 and iliac crest points; computed values appear on the film and are compared with your manual readings.')}</p>
+  <div class="scroll"><table><thead><tr><th></th><th class="n">${L('อ่านด้วยมือ','Manual')}</th><th class="n">${L('คอมพิวเตอร์','Computed')}</th><th class="n">${L('ต่าง','Diff')}</th></tr></thead><tbody>
+  ${row('Cobb (endplates)',man.cobb,g.cobb,'°')}${g.cobbPerp!=null?row(L('Cobb (perpendicular line)','Cobb (perpendiculars)'),man.cobb,g.cobbPerp,'°'):''}${row('C7PL–CSVL',man.c7==null?null:Math.abs(man.c7),g.c7==null?null:Math.abs(g.c7),' mm')}${row(L('Pelvic obliquity: iliac crest height difference','Iliac crest height diff'),man.pelmm,g.pelmm,' mm')}</tbody></table></div>
+  ${g.cobb!=null?`<dl class="kv"><dt>${L('ความรุนแรงจากค่าคำนวณ','Severity from computed value')}</dt><dd>${esc(sev(g.cobb))}</dd></dl>`:''}
+  <p class="note">${L('ค่าอ่านด้วยมือมาจากช่องกรอกในโหมดก่อนหน้า หรือกรอกด้านล่างได้','Manual values come from the fields in the previous mode, or enter them below.')}</p></div>`+measBlock();
+  return h}
+
+/* ---------- actions ---------- */
+function loadCase(k){UNDO.length=0;S.cur=k;S.ann=blankAnn();S.ppm=null;S.start=Date.now();S.fb=null;S.showRef=false;S.stepMsg=null;S.tmsg=null;fit();renderPanel()}
+function setTool(t){S.tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));cv.classList.toggle('pan',t==='pan');setHint()}
+function setHint(){const H={pan:L('ลากเพื่อเลื่อนภาพ · หมุนล้อเมาส์เพื่อซูม','Drag to pan · scroll to zoom'),l1:L('ลากตาม superior endplate ของ upper end vertebra หรือคลิกสองจุด','Drag along the superior endplate of the upper end vertebra, or click two points'),l2:L('ลากตาม inferior endplate ของ lower end vertebra หรือคลิกสองจุด','Drag along the inferior endplate of the lower end vertebra, or click two points'),q1:L('ลาก perpendicular line ออกจาก upper endplate line','Drag a perpendicular line from the upper endplate line'),q2:L('ลาก perpendicular line ออกจากเส้น endplate ล่าง','Drag a perpendicular line from the lower endplate line'),ruler:L('คลิกวางจุดเริ่ม (0) · ลากจุดปลายเพื่อหมุน ruler ดูดเข้าแนวราบหรือแนวดิ่งเมื่อใกล้','Click to place the 0 end · drag the far end to rotate; it snaps level or vertical when close'),prot:L('คลิกวางจุดศูนย์กลาง · ลากจุดกลมปลายฐานเพื่อหมุนและปรับขนาด','Click to place the centre · drag the round baseline handle to rotate and resize'),apex:L('คลิกจุดกึ่งกลางของ apical vertebra','Click the centre of the apical vertebra'),c7:L('คลิกจุดกึ่งกลางของ C7 vertebral body (ได้ C7 plumb line)','Click the centre of the C7 vertebral body (gives the C7 plumb line)'),s1:L('คลิกจุดกึ่งกลางของ S1 superior endplate (ได้ CSVL)','Click the midpoint of the S1 superior endplate (gives the CSVL)'),pl:L('คลิกวางเส้นแนวราบให้สัมผัสจุดสูงสุดของ iliac crest ทีละข้าง (2 เส้น) ลากจุดเพื่อปรับ','Click to place a horizontal line touching the top of each iliac crest (2 lines); drag the point to adjust'),cal:L('คลิกปลายสองด้านของวัตถุที่รู้ความยาว','Click both ends of an object of known length')};const h=$('#hint');h.textContent=S.cur?H[S.tool]:'';h.style.display=S.cur?'':'none'}
+function setMode(m){S.mode=m;document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.mode===m));$('#work').classList.toggle('wide',m==='results'||m==='about');S.showTilt=false;
+  if(m==='learn'){S.labels=true;S.step=0;loadCase(genCase('easy','T'));setTool('pan')}
+  else if(m==='practice'){S.labels=true;loadCase(genCase(S.prac.diff,S.prac.pat));setTool('l1')}
+  else if(m==='test'){S.labels=false;S.test=null;S.cur=null;S.ann=blankAnn();draw();setTool('l1');renderPanel()}
+  else if(m==='real'){S.labels=false;S.realSaved=null;if(!(S.cur&&S.cur.set==='real')){S.cur=null;S.ann=blankAnn()}draw();setTool('cal');renderPanel()}
+  else if(m==='auto'){S.autoOn=false;S.labels=true;if(!S.cur)loadCase(genCase('medium','any'));else renderPanel();setTool('pan')}
+  else if(m==='instructor'){S.labels=true;if(!S.cur||S.cur.id.startsWith('gen-'))S.cur=S.lib[0]||null;loadCase(S.cur);setTool('l1')}
+  else renderPanel();
+  $('#labBtn').setAttribute('aria-pressed',S.labels);$('#labBtn').style.display=m==='test'||m==='real'?'none':'';
+  requestAnimationFrame(fit)}
+function act(a,d){
+  if(a==='step-next'){S.step=Math.min(STEPS.length-1,S.step+1);S.stepMsg=null;setTool(STEPS[S.step].tool);renderPanel()}
+  else if(a==='step-prev'){S.step=Math.max(0,S.step-1);S.stepMsg=null;setTool(STEPS[S.step].tool);renderPanel()}
+  else if(a==='step-check'){S.stepMsg=STEPS[S.step].check();renderPanel()}
+  else if(a==='learn-new'){S.step=0;loadCase(genCase('easy','any'));setTool('pan')}
+  else if(a==='submit'){const w=canSubmit();if(w){if(S.mode==='learn')S.stepMsg=['warn',w];else toast(w,'warn');renderPanel();return}const r=makeRecord();S.records.push(r);saveRecs();S.fbC=construction();S.fb=r;renderPanel()}
+  else if(a==='newgen'){loadCase(genCase(S.prac.diff,S.prac.pat));setTool('l1')}
+  else if(a==='libprac'){const ks=S.lib.filter(k=>k.set==='practice');loadCase(ks[Math.floor(Math.random()*ks.length)]);setTool('l1')}
+  else if(a==='toggle-ref'){S.showRef=!S.showRef;draw();renderPanel()}
+  else if(a==='toggle-tilt'){S.showTilt=!S.showTilt;renderPanel()}
+  else if(a==='cal-apply'){const mm=+$('#calmm').value,[p,q]=S.ann.cal;if(mm>0){S.ppm=Math.hypot(q.x-p.x,q.y-p.y)/mm;S.ann.cal=[];if(S.ann.ruler){S.ann.ruler.len=150*S.ppm;S.ann.ruler.w=12*S.ppm}draw();renderPanel()}}
+  else if(a==='copy-report')copy(report());
+  else if(a==='test-start'){S.code=($('[data-f=code]').value||'').trim();LS.set('cmp_code',S.code);if(!S.code){toast(L('กรุณาใส่รหัสนิรนาม','Enter the anonymous code'),'warn');return}const set=$('#tset').value,qs=S.lib.filter(k=>k.set===set);if(!qs.length){toast(L('ชุดนี้ยังไม่มีเคส','This set has no cases'),'warn');return}const r=rng(hash(S.code+'|'+set)),q=qs.slice();for(let i=q.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[q[i],q[j]]=[q[j],q[i]]}S.test={set,q,i:0};loadCase(q[0])}
+  else if(a==='test-next'){const w=canSubmit();if(w){S.tmsg=w;renderPanel();return}const r=makeRecord();r.set=S.test.set;S.records.push(r);saveRecs();S.test.i++;if(S.test.i>=S.test.q.length){S.test.done=true;S.cur=null;draw();renderPanel()}else loadCase(S.test.q[S.test.i])}
+  else if(a==='test-again'){S.test=null;renderPanel()}
+  else if(a==='lib-open'){const k=S.lib.find(x=>x.id===d.id);if(k)loadCase(k)}
+  else if(a==='lib-del'){const k=S.lib.find(x=>x.id===d.id);confirmDlg(L(`ลบเคส "${k.title}" ออกจากคลัง?`,`Remove "${k.title}" from the library?`),()=>{S.lib=S.lib.filter(x=>x!==k);saveLib();if(S.cur===k)loadCase(S.lib[0]||null);else renderPanel()})}
+  else if(a==='lib-addgen'){const g=S.gen,seed=Math.floor(Math.random()*1e9),n=S.lib.filter(k=>k.set===g.set).length+1,k={id:g.set+'-'+seed,title:g.set[0].toUpperCase()+g.set.slice(1)+' '+n,set:g.set,kind:'phantom',params:{seed,pattern:g.pat,target:Math.max(10,Math.min(70,+g.ang||25)),second:g.pat==='DM'?Math.max(10,(+g.ang||25)-8):null,beta:.4,lean:+((Math.random()*2-1)*2).toFixed(2),pelvis:+((Math.random()*2-1)*2).toFixed(1),quality:g.q}};S.lib.push(k);saveLib();loadCase(k)}
+  else if(a==='lib-export')exportText('cobbmeasure-case-pack.json',JSON.stringify({app:'CobbMeasurePro-Edu',version:VERSION,created:new Date().toISOString(),cases:S.lib}),'application/json')
+  else if(a==='lib-reset')confirmDlg(L('คืนค่าคลังเริ่มต้น? เคสที่เพิ่มเองจะหายไป','Restore the default library? Cases you added will be removed.'),()=>{S.lib=defaultLib();saveLib();loadCase(S.lib[0])})
+  else if(a==='r-save'){const m=meas();if(m.cobb==null||!m.uev||!m.lev){toast(L('วาดเส้น เลือกระดับ และพิมพ์ค่าที่อ่านได้ให้ครบก่อน','Draw the lines, select the levels and type your reading first'),'warn');return}const k=S.cur;k.ref=k.ref||{};k.ref[d.r]={cobb:m.cobb,uev:m.uev,lev:m.lev,lines:[S.ann.l1,S.ann.l2]};saveLib();S.ann=blankAnn();draw();renderPanel()}
+  else if(a==='cons-save'){const k=S.cur;k.ref.cons={cobb:parseFloat($('#cc').value),uev:$('#cu').value,lev:$('#cl').value};if(isNaN(k.ref.cons.cobb))k.ref.cons.cobb=null;saveLib();renderPanel()}
+  else if(a==='rec-export'){if(!S.records.length){toast(L('ยังไม่มีข้อมูล','No records yet'),'warn');return}exportText(`cobbmeasure-results-${(S.code||'local').replace(/[^\w-]/g,'')}-${new Date().toISOString().slice(0,10)}.csv`,toCSV(S.records),'text/csv')}
+  else if(a==='rec-clear')confirmDlg(L('ลบผลการวัดทั้งหมดในเบราว์เซอร์นี้? ควรส่งออก CSV ก่อน','Delete every record in this browser? Export the CSV first.'),()=>{S.records=[];saveRecs();renderPanel()})
+  else if(a==='imp-clear'){S.imported=[];renderPanel()}
+  else if(a==='real-save'){const w=canSubmit();if(w){toast(w,'warn');return}const r=makeRecord();S.records.push(r);saveRecs();S.realSaved=r;renderPanel()}
+  else if(a==='to-auto'){setMode('auto')}
+  else if(a==='auto-run'){S.autoOn=!S.autoOn;draw();renderPanel()}
+  else if(a==='auto-sim'){S.autoOn=false;loadCase(genCase('medium','any'))}
+}
+function field(f,el){
+  if(['uev','lev','read','sevSel','c7read','c7side','pelread'].includes(f)){S.ann[f]=el.value;return}
+  if(f==='pdiff'){S.prac.diff=el.value;return}if(f==='ppat'){S.prac.pat=el.value;return}
+  if(f==='code'){S.code=el.value.trim();LS.set('cmp_code',S.code);return}
+  if(f==='gset'){S.gen.set=el.value;return}if(f==='gpat'){S.gen.pat=el.value;return}if(f==='gang'){S.gen.ang=+el.value;return}if(f==='gq'){S.gen.q=el.value;return}
+  if(f==='kpat'){S.cur.pattern=el.value;saveLib();renderPanel();return}if(f==='kset'){S.cur.set=el.value;saveLib();renderPanel();return}
+  if(f==='incprac'){S.incPrac=el.checked;renderPanel();return}
+  if(f==='realimg'||f==='autoimg'){const file=el.files[0];if(!file)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,2200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.realSaved=null;S.autoOn=false;loadCase({id:'real-'+Date.now(),title:file.name.replace(/\.[^.]+$/,'').slice(0,40),set:'real',kind:'image',img:c.toDataURL('image/jpeg',.9),w:c.width,h:c.height,ref:{}})};im.src=fr.result};fr.readAsDataURL(file);return}
+  if(f==='upimg'){const file=el.files[0];if(!file)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const set=S.gen.set,n=S.lib.filter(k=>k.set===set).length+1,k={id:set+'-img-'+Date.now(),title:set[0].toUpperCase()+set.slice(1)+' '+n+' · '+file.name.replace(/\.[^.]+$/,'').slice(0,30),set,kind:'image',img:c.toDataURL('image/jpeg',.88),w:c.width,h:c.height,pattern:'',ref:{}};S.lib.push(k);saveLib();loadCase(k)};im.src=fr.result};fr.readAsDataURL(file);return}
+  if(f==='packfile'){const file=el.files[0];if(!file)return;file.text().then(t=>{const j=JSON.parse(t);if(!j||!Array.isArray(j.cases))throw 0;const ok=j.cases.filter(k=>k&&typeof k.id==='string'&&(k.kind==='phantom'&&k.params&&PAT[k.params.pattern]||k.kind==='image'&&/^data:image\//.test(k.img||'')));S.lib=ok.map(k=>({...k,id:String(k.id),title:String(k.title||k.id),set:['practice','pre','post','retention'].includes(k.set)?k.set:'practice'}));cache.clear();saveLib();toast(L(`นำเข้า ${S.lib.length} เคส`,`Imported ${S.lib.length} cases`),'ok');loadCase(S.lib[0]||null)}).catch(()=>toast(L('ไฟล์ไม่ใช่ case pack ที่ถูกต้อง','Not a valid case pack'),'bad'));return}
+  if(f==='csvfile'){Promise.all([...el.files].map(x=>x.text())).then(ts=>{let n=0;ts.forEach(t=>{const rs=parseCSV(t).filter(r=>'abs_err' in r);n+=rs.length;S.imported.push(...rs)});toast(L(`นำเข้า ${n} รายการ`,`Imported ${n} records`),'ok');renderPanel()});return}
+}
+function report(){const k=S.cur,m=meas();return[`CobbMeasure Pro Edu v${VERSION}`,`${L('เคส','Case')}: ${k?k.title:''}`,`Cobb angle (${L('วัดด้วย protractor','protractor reading')}): ${m.cobb==null?'—':m.cobb.toFixed(1)+'°'} (${m.uev||'?'}–${m.lev||'?'}) · ${SEVS[+S.ann.sevSel]||'—'}`,`Coronal balance (C7PL–CSVL): ${m.c7==null?'—':Math.abs(m.c7).toFixed(1)+' mm '+(m.c7side==='R'?L('ขวา','right'):m.c7side==='L'?L('ซ้าย','left'):'')}`,`${L('Pelvic obliquity: iliac crest height difference','Iliac crest height difference')}: ${m.pelmm==null?'—':m.pelmm.toFixed(1)+' mm'}`,`${L('คาลิเบรต','Calibration')}: ${calTxt()}`,L('ต้นแบบเพื่อการศึกษา ไม่ใช้เพื่อวินิจฉัย','Educational prototype, not for diagnosis')].join('\n')}
+
+/* ---------- export / dialogs ---------- */
+const COLS=['code','mode','set','case_id','case_title','pattern','started','finished','time_s','cobb','uev','lev','ref_cobb','ref_uev','ref_lev','abs_err','uev_diff','lev_diff','within5','construct_cobb','read_err','read_supplement','l1_dev','l2_dev','used_perp','q1_dev','q2_dev','used_protractor','set_square','sev_choice','sev_ok','c7_mm','ref_c7_mm','c7_err','pelvic_mm','ref_pelvic_mm','used_ruler','pl_line_err_mm','calibrated','app_version'];
+function toCSV(rs){const q=v=>{v=v==null?'':String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return[COLS.join(','),...rs.map(r=>COLS.map(c=>q(r[c])).join(','))].join('\n')}
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}if(f||row.length){row.push(f);rows.push(row)}const h=(rows.shift()||[]).map(x=>x.trim());return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])))}
+let DL=null;(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){DL=null}})();
+let framed=true;try{framed=window.self!==window.top}catch(e){framed=true}
+async function exportText(name,text,mime){if(DL){try{await DL.save({filename:name,data:text});return}catch(e){try{await DL.save({filename:name,data:new Blob([text],{type:mime})});return}catch(e2){}}}
+  if(!framed){try{const blob=new Blob([mime==='text/csv'?'\ufeff'+text:text],{type:mime+';charset=utf-8'});if(navigator.canShare&&/iPhone|iPad|Android/i.test(navigator.userAgent)){const f=new File([blob],name,{type:mime});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(L('บันทึกไฟล์แล้ว','File saved'),'ok');return}catch(e){if(e&&e.name==='AbortError')return}}
+  showDlg(`<h2>${esc(name)}</h2><p class="note">${L('ดาวน์โหลดจากหน้านี้ไม่ได้ คัดลอกข้อความด้านล่างแล้ววางลงไฟล์ใหม่ที่ตั้งชื่อตามข้างบน','Downloads are not available here. Copy the text below into a new file with the name above.')}</p><textarea readonly id="dlgt"></textarea><div class="btns"><button class="btn pri" data-d="copy">${L('คัดลอก','Copy')}</button><button class="btn" data-d="close">${L('ปิด','Close')}</button></div>`);$('#dlgt').value=text}
+function copy(t){navigator.clipboard.writeText(t).then(()=>toast(L('คัดลอกแล้ว','Copied'),'ok'),()=>{showDlg(`<textarea readonly id="dlgt"></textarea><div class="btns"><button class="btn" data-d="close">OK</button></div>`);$('#dlgt').value=t})}
+let onYes=null;
+function showDlg(h){$('#dlg').innerHTML=h;$('#ovl').classList.add('on');const b=$('#dlg button');if(b)b.focus()}
+function confirmDlg(msg,yes){onYes=yes;showDlg(`<p>${esc(msg)}</p><div class="btns"><button class="btn pri" data-d="yes">${L('ยืนยัน','Confirm')}</button><button class="btn" data-d="close">${L('ยกเลิก','Cancel')}</button></div>`)}
+$('#ovl').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(e.target===$('#ovl')||b&&b.dataset.d==='close'){$('#ovl').classList.remove('on');return}if(!b)return;if(b.dataset.d==='yes'){$('#ovl').classList.remove('on');const f=onYes;onYes=null;f&&f()}if(b.dataset.d==='copy'){const t=$('#dlgt');navigator.clipboard.writeText(t.value).then(()=>{b.textContent=L('คัดลอกแล้ว','Copied')},()=>{t.select()})}});
+function toast(msg,kind){const el=document.createElement('div');el.className='msg '+(kind||'');el.textContent=msg;el.style.cssText='position:fixed;right:16px;bottom:16px;z-index:10;background:var(--panel);box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:360px';document.body.appendChild(el);setTimeout(()=>el.remove(),3200)}
+
+/* ---------- timer, language, wiring ---------- */
+function tick(){const t=$('#timer');if(t&&S.cur){const s=Math.floor((Date.now()-S.start)/1000);t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}}
+const timerId=setInterval(()=>{if(!S.fb)tick()},1000);
+function applyLang(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-th]').forEach(el=>{el.textContent=S.lang==='th'?el.dataset.th:el.dataset.en});$('#lang').textContent=S.lang==='th'?'TH · EN':'EN · TH'}
+$('#lang').addEventListener('click',()=>{S.lang=S.lang==='th'?'en':'th';LS.set('cmp_lang',S.lang);applyLang();renderPanel();draw()});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
+function viewCtl(e){const b=e.target.closest('button');if(!b)return;if(b.dataset.tool){setTool(b.dataset.tool);return}const v=b.dataset.v,W=cv.clientWidth,H=cv.clientHeight;if(!v)return;
+  if(v==='zin')zoomAt(W/2,H/2,1.25);else if(v==='zout')zoomAt(W/2,H/2,.8);else if(v==='fit')fit();
+  else if(v==='flip'){S.flip=!S.flip;b.setAttribute('aria-pressed',S.flip);draw()}else if(v==='inv'){S.inv=!S.inv;b.setAttribute('aria-pressed',S.inv);draw()}
+  else if(v==='snap'){S.snap=!S.snap;b.setAttribute('aria-pressed',S.snap);['q1','q2'].forEach(snapQ);draw()}
+  else if(v==='labels'){S.labels=!S.labels;b.setAttribute('aria-pressed',S.labels);draw()}
+  else if(v==='undo')undo();
+  else if(v==='clear'){if(!hasMarks())return;confirmDlg(L('ล้างเส้นและจุดทั้งหมดบนภาพนี้? (ย้อนกลับได้ด้วยปุ่ม Undo)','Clear every line and point on this film? (Undo can bring them back)'),()=>{pushUndo();const keep={};KEEP.forEach(k=>keep[k]=S.ann[k]);S.ann=Object.assign(blankAnn(),keep);draw();renderPanel()})}
+  else if(v==='img'){const on=!$('#imgPop').classList.contains('on');$('#imgPop').classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  else if(v==='reset'){S.br=100;S.ct=100;S.inv=false;S.flip=false;$('#br').value=100;$('#ct').value=100;document.querySelectorAll('[data-v=inv],[data-v=flip]').forEach(x=>x.setAttribute('aria-pressed','false'));draw()}}
+function hasMarks(){const A=S.ann;return!!(A.l1||A.l2||A.q1||A.q2||A.prot||A.ruler||A.apex||A.c7||A.s1||A.pl.length||A.cal.length)}
+$('#tools').addEventListener('click',viewCtl);$('#cw').addEventListener('click',e=>{if(e.target.closest('.fl,.pop'))viewCtl(e)});
+let brT=null;for(const id of['br','ct'])$('#'+id).addEventListener('input',e=>{S[id]=+e.target.value;clearTimeout(brT);brT=setTimeout(draw,30)});
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b.dataset.act,b.dataset)});
+$('#panel').addEventListener('change',e=>{const f=e.target.dataset.f;if(f)field(f,e.target)});
+$('#panel').addEventListener('input',e=>{const f=e.target.dataset.f;if(['read','c7read','pelread'].includes(f))S.ann[f]=e.target.value});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo();return}if(e.key==='Escape'){if($('#ovl').classList.contains('on'))$('#ovl').classList.remove('on');else if(S.ann.pend){S.ann.pend=null;draw()}}});
+/* ---------- installable app (PWA) ---------- */
+let deferredPrompt=null;const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(!framed&&'serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBtn').style.display='inline-flex'});
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;$('#installBtn').style.display='none';toast(L('ติดตั้งแอปแล้ว','App installed'),'ok')});
+if(!framed&&!standalone&&isIOS)$('#installBtn').style.display='inline-flex';
+$('#installBtn').addEventListener('click',async()=>{if(deferredPrompt){deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;$('#installBtn').style.display='none';return}showDlg(installHelp()+`<div class="btns"><button class="btn pri" data-d="close">OK</button></div>`)});
+function installHelp(){return`<h2>${L('ติดตั้งเป็นแอปบนมือถือ','Install on your phone')}</h2>
+  <h3>iPhone / iPad (Safari)</h3><ol style="padding-left:20px"><li>${L('เปิดลิงก์ของแอปใน Safari','Open the app link in Safari')}</li><li>${L('แตะปุ่ม Share (สี่เหลี่ยมมีลูกศรขึ้น)','Tap Share (the square with an up arrow)')}</li><li>${L('เลือก "Add to Home Screen" แล้วกด Add','Choose “Add to Home Screen”, then Add')}</li></ol>
+  <h3>Android (Chrome)</h3><ol style="padding-left:20px"><li>${L('เปิดลิงก์ใน Chrome แล้วกดปุ่ม "ติดตั้ง" มุมขวาบน','Open the link in Chrome and tap Install at the top right')}</li><li>${L('หรือเมนู ⋮ → "Install app" / "Add to Home screen"','or menu ⋮ → “Install app” / “Add to Home screen”')}</li></ol>
+  <p class="note">${L('เมื่อติดตั้งแล้ว แอปเปิดแบบเต็มจอและใช้งานแบบออฟไลน์ได้ ข้อมูลทั้งหมดเก็บในเครื่องนั้น','Once installed it opens full screen and works offline; all data stays on that device.')}</p>`}
+applyLang();setMode('learn');
+}
+</script>
+</body>
+</html>
