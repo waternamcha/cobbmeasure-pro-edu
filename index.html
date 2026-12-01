@@ -213,14 +213,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const VERSION='2.1.6-edu';
+const VERSION='2.1.7-edu';
 const rd=x=>(x==null||x===''||isNaN(x))?'':Math.round(x*10)/10;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 
 /* ---------- state ---------- */
 const S={lang:LS.get('cmp_lang','th'),mode:'learn',tool:'pan',v:{s:1,ox:0,oy:0},flip:false,inv:false,br:100,ct:100,labels:true,showRef:false,showTilt:false,
- cur:null,ann:null,ppm:null,start:0,fb:null,step:0,stepMsg:null,records:LS.get('cmp_records',[]),lib:LS.get('cmp_lib',null),code:LS.get('cmp_code',''),
+ cur:null,ann:null,ppm:null,start:0,fb:null,step:0,stepMsg:null,records:LS.get('cmp_records',[]),lib:LS.get('cmp_lib',null),src:LS.get('cmp_src','library'),pracQ:{},code:LS.get('cmp_code',''),
  snap:true,autoOn:false,realSaved:null,test:null,prac:{diff:'easy',pat:'any',src:'gen'},imported:[],incPrac:false,gen:{pat:'T',ang:25,set:'practice',q:'fair'}};
 const L=(th,en)=>S.lang==='th'?th:en;
 const blankAnn=()=>({pl:[],l1:null,l2:null,q1:null,q2:null,prot:null,ruler:null,read:'',sevSel:'',c7read:'',c7side:'',pelread:'',apex:null,c7:null,s1:null,il:[],cal:[],pend:null,uev:'',lev:''});
@@ -305,8 +305,17 @@ function defaultLib(){
   const spec=[['pre',[['T',22],['L',18],['TL',30],['DM',35,26],['T',44]]],['post',[['T',25],['L',21],['TL',27],['DM',38,28],['T',41]]],['retention',[['T',20],['L',23],['TL',32],['DM',34,24],['T',45]]]];
   const out=[];let sd=1101;
   for(const[set,arr]of spec)arr.forEach(([pat,t,s2],i)=>{sd+=97;out.push({id:set+'-'+(i+1),title:set[0].toUpperCase()+set.slice(1)+' '+(i+1),set,kind:'phantom',params:{seed:sd,pattern:pat,target:t,second:s2||null,beta:.4,lean:((sd%7)-3)*.6,pelvis:((sd%5)-2)*.8,quality:'fair'}})});
-  return out}
+  return[...out,...practiceLib()]}
+function practiceLib(){const spec=[['T',18],['L',24],['TL',28],['T',33],['L',15],['TL',38],['T',42],['DM',30,20],['L',35],['DM',40,27]];let sd=2203;
+  return spec.map(([pat,t,s2],i)=>{sd+=89;return{id:'practice-'+(i+1),title:'Practice '+(i+1),set:'practice',kind:'phantom',params:{seed:sd,pattern:pat,target:t,second:s2||null,beta:.4,lean:((sd%7)-3)*.5,pelvis:((sd%5)-2)*.7,quality:i<5?'good':'fair'}}})}
 if(!Array.isArray(S.lib))S.lib=defaultLib();
+else if(!LS.get('cmp_prac_seeded',false)&&!S.lib.some(k=>k.set==='practice')){S.lib=[...S.lib,...practiceLib()];LS.set('cmp_lib',S.lib)}
+LS.set('cmp_prac_seeded',true);
+const pracCases=()=>S.lib.filter(k=>k.set==='practice');
+const useLib=()=>S.src==='library'&&pracCases().length>0;
+function nextPractice(fallback){if(!useLib())return fallback();const ids=pracCases().map(k=>k.id);
+  let q=(S.pracQ[S.mode]||[]).filter(id=>ids.includes(id));if(!q.length){q=[...ids].sort(()=>Math.random()-.5);if(S.cur&&q.length>1&&q[0]===S.cur.id)q.push(q.shift())}
+  const id=q.shift();S.pracQ={...S.pracQ,[S.mode]:q};return S.lib.find(k=>k.id===id)}
 const saveLib=()=>{if(!LS.set('cmp_lib',S.lib))toast(L('บันทึกคลังเคสในเบราว์เซอร์ไม่ได้ (ไฟล์ภาพใหญ่เกินไป) กรุณาส่งออก case pack เก็บไว้','Could not save the case library in this browser (images too large). Export a case pack to keep it.'),'warn')};
 const saveRecs=()=>LS.set('cmp_records',S.records);
 function genParams(diff,pat,seed){const r=rng(seed),D=DIFF[diff],pats=diff==='easy'?['T','L','TL']:['T','L','TL','DM'],pattern=pat==='any'?pats[Math.floor(r()*pats.length)]:pat,[lo,hi]=diff==='easy'?[20,45]:diff==='medium'?[15,50]:[12,60],target=Math.round(lo+r()*(hi-lo));
@@ -561,10 +570,10 @@ function pLearn(){const st=STEPS[S.step],R=refOf(S.cur);
   ${S.step>=3?measBlock():''}${S.fb?fbBlock():''}`}
 function pPractice(){const P=S.prac,lib=S.lib.filter(k=>k.set==='practice');
   return`<h2>${L('ฝึกวัดพร้อม feedback','Practice with feedback')}</h2><p class="note">${L('ฝึกซ้ำได้ไม่จำกัด ทุกเคสมีค่าคำตอบอ้างอิงและบอกจุดที่ผิด','Unlimited repetitions. Every case has a reference answer and explains what went wrong.')}</p>
-  <div class="card"><div class="row2"><label class="f">${L('ระดับความยาก','Difficulty')}<select data-f="pdiff">${[['easy',L('ง่าย','Easy')],['medium',L('ปานกลาง','Medium')],['hard',L('ยาก','Hard')]].map(([v,t])=>`<option value="${v}" ${P.diff===v?'selected':''}>${t}</option>`).join('')}</select></label>
+  ${useLib()?`<div class="card"><p style="margin:0 0 10px">${L(`เคสจากชุดฝึกของอาจารย์ (${lib.length} เคส) เฉลยตรวจโดยอาจารย์ วนครบทุกเคสก่อนสุ่มรอบใหม่`,`Cases from the instructor's practice set (${lib.length} cases), with instructor-checked answer keys. Every case comes up once before the set repeats.`)}</p><div class="btns"><button class="btn pri" data-act="newgen">${L('เคสถัดไป','Next case')}</button></div></div>`:`<div class="card"><div class="row2"><label class="f">${L('ระดับความยาก','Difficulty')}<select data-f="pdiff">${[['easy',L('ง่าย','Easy')],['medium',L('ปานกลาง','Medium')],['hard',L('ยาก','Hard')]].map(([v,t])=>`<option value="${v}" ${P.diff===v?'selected':''}>${t}</option>`).join('')}</select></label>
   <label class="f">${L('รูปแบบโค้ง','Curve pattern')}<select data-f="ppat"><option value="any">${L('สุ่ม','Random')}</option>${Object.keys(PAT).map(p=>`<option value="${p}" ${P.pat===p?'selected':''}>${esc(patName(p))}</option>`).join('')}</select></label></div>
   <div class="btns"><button class="btn pri" data-act="newgen">${L('สร้างเคสจำลองใหม่','New simulated case')}</button>${lib.length?`<button class="btn" data-act="libprac">${L('เคสฝึกจากอาจารย์','Instructor practice case')} (${lib.length})</button>`:''}</div>
-  <p class="note">${L('ยากขึ้น = ภาพคมน้อยลง ชิ้นข้าง end vertebra เอียงใกล้เคียงกัน มีโค้งคู่ ลำตัวเอียงและเชิงกรานเอียงมากขึ้น','Harder = noisier film, neighbours of the end vertebra tilt almost as much, double curves, more trunk shift and pelvic tilt.')}</p></div>
+  <p class="note">${L('ยากขึ้น = ภาพคมน้อยลง ชิ้นข้าง end vertebra เอียงใกล้เคียงกัน มีโค้งคู่ ลำตัวเอียงและเชิงกรานเอียงมากขึ้น','Harder = noisier film, neighbours of the end vertebra tilt almost as much, double curves, more trunk shift and pelvic tilt.')}</p></div>`}
   ${S.cur?caseHead()+measBlock()+`<div class="btns"><button class="btn pri" data-act="submit" ${S.fb?'disabled':''}>${L('ส่งคำตอบ','Submit')}</button>${S.fb?`<button class="btn" data-act="newgen">${L('เคสต่อไป','Next case')}</button>`:''}</div>`+fbBlock():''}`}
 function pTest(){const T=S.test;
   if(!T)return`<h2>${L('โหมดทดสอบ','Test mode')}</h2><p>${L('ใช้สำหรับการวัดก่อนและหลังการฝึก และการทดสอบการคงอยู่ของทักษะ ระหว่างทำจะไม่มี feedback และไม่แสดงชื่อระดับ ระบบจะจับเวลาแต่ละเคส','For pre-, post- and retention testing. No feedback or level labels are shown, and each case is timed.')}</p>
@@ -591,6 +600,10 @@ function pInstructor(){const k=S.cur,sets=['practice','pre','post','retention'],
   <p class="note">${L('ค่าจากโมเดล','Model values')}: Apex ${esc(B.apex)} · ${esc(B.uev)}–${esc(B.lev)} · ${v(B.cobb)}° · C7PL–CSVL ${v(Math.abs(B.c7))} mm · ${L('เชิงกราน','pelvis')} ${v(B.pelmm)} mm</p>
   <div class="btns"><button class="btn sm pri" data-act="re-save">${L('บันทึกค่าอ้างอิง','Save reference')}</button>${m.cobb!=null&&m.uev&&m.lev?`<button class="btn sm" data-act="re-mine">${L('ใช้ค่าที่ฉันวัดบนภาพ','Use my measurement on screen')}</button>`:''}${R.edited?`<button class="btn sm" data-act="re-reset">${L('คืนค่าจากโมเดล','Reset to model values')}</button>`:''}<button class="btn sm" data-act="toggle-ref">${S.showRef?L('ซ่อนเส้นอ้างอิง','Hide reference'):L('แสดงเส้นอ้างอิง','Show reference')}</button></div></div>`}
   return`<div class="casehead"><h2>${L('โหมดอาจารย์','Instructor')}</h2><button class="btn sm" data-act="lock">${L('ล็อกโหมดอาจารย์','Lock instructor mode')}</button></div><p class="note">${L('จัดคลังเคส ใส่ค่าอ้างอิง ตรวจความเท่าเทียมของชุด pre/post/retention และแจกเป็น case pack','Manage cases, enter references, check pre/post/retention equivalence, and share a case pack.')}</p>${refEd}
+  <div class="card"><h3 style="margin-top:0">${L('ที่มาของเคสในโหมดเรียนและโหมดฝึก','Case source for Learn and Practice')}</h3>
+  <label class="f"><select data-f="src"><option value="library" ${S.src==='library'?'selected':''}>${L('ชุดฝึกของอาจารย์ (practice set) ใช้เฉลยที่อาจารย์ตรวจ','Instructor practice set: uses your checked answer keys')}</option><option value="random" ${S.src==='random'?'selected':''}>${L('ภาพจำลองสุ่มใหม่ทุกครั้ง ใช้เฉลยจากโมเดล','New random simulated film each time: model answer keys')}</option></select></label>
+  <p class="note">${L(`ชุดฝึกตอนนี้มี ${S.lib.filter(k=>k.set==='practice').length} เคส ค่านี้ส่งไปพร้อม case pack ด้วย`,`The practice set has ${S.lib.filter(k=>k.set==='practice').length} cases. This setting is included in the case pack.`)}</p>
+  ${S.src==='library'&&!S.lib.some(k=>k.set==='practice')?`<div class="msg warn">${L('ชุดฝึกยังว่าง นักศึกษาจะได้ภาพจำลองสุ่มแทน เพิ่มเคสในชุด practice ก่อน','The practice set is empty, so students get random films instead. Add cases to the practice set first.')}</div>`:''}</div>
   <div class="card"><h3 style="margin-top:0">${L('เพิ่มภาพเอกซเรย์ (จาก dataset สาธารณะที่ไม่ระบุตัวตน)','Add a radiograph (from a de-identified public dataset)')}</h3><p class="note">${L('ภาพประมวลผลในเบราว์เซอร์นี้เท่านั้น ไม่ถูกส่งออกไปที่ใด ห้ามใช้ภาพจาก PACS หรือภาพที่ระบุตัวผู้ป่วยได้','Images are processed only in this browser and are not sent anywhere. Do not use PACS or identifiable images.')}</p>
   <label class="f">${L('ชุด','Set')}<select data-f="gset">${sets.map(s=>`<option ${S.gen.set===s?'selected':''}>${s}</option>`).join('')}</select></label><label class="btn" style="display:inline-flex;align-items:center">${L('เลือกไฟล์ภาพ','Choose image')}<input type="file" accept="image/*" data-f="upimg" hidden></label>
   <h3>${L('หรือเพิ่มภาพจำลอง','Or add a simulated case')}</h3><div class="row3"><label class="f">${L('รูปแบบ','Pattern')}<select data-f="gpat">${Object.keys(PAT).map(p=>`<option value="${p}" ${S.gen.pat===p?'selected':''}>${p}</option>`).join('')}</select></label><label class="f">Cobb (°)<input type="number" data-f="gang" min="10" max="70" value="${S.gen.ang}"></label><label class="f">${L('คุณภาพภาพ','Film quality')}<select data-f="gq">${['good','fair','poor'].map(q=>`<option ${S.gen.q===q?'selected':''}>${q}</option>`).join('')}</select></label></div><button class="btn pri" data-act="lib-addgen">${L('เพิ่มเคสจำลอง','Add simulated case')}</button></div>
@@ -671,8 +684,8 @@ function checkPin(){const i=$('#pinIn'),m=$('#pinMsg');if(!i)return;const now=Da
   pinFails++;i.value='';if(pinFails>=5){pinLockUntil=now+30000;pinFails=0}m.textContent=L('รหัสไม่ถูกต้อง','Incorrect PIN');m.style.color='var(--bad)';i.focus()}
 function lockInstructor(){unlocked=false;try{sessionStorage.removeItem('cmp_inst')}catch(e){}if(S.mode==='instructor')setMode('learn');else renderPanel()}
 function setMode(m){if(m==='instructor'&&!unlocked){requirePin(()=>setMode('instructor'));return}S.mode=m;document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.mode===m));$('#work').classList.toggle('wide',m==='results'||m==='about');S.showTilt=false;
-  if(m==='learn'){S.labels=true;S.step=0;loadCase(genCase('easy','T'));setTool('pan')}
-  else if(m==='practice'){S.labels=true;loadCase(genCase(S.prac.diff,S.prac.pat));setTool('l1')}
+  if(m==='learn'){S.labels=true;S.step=0;loadCase(nextPractice(()=>genCase('easy','T')));setTool('pan')}
+  else if(m==='practice'){S.labels=true;loadCase(nextPractice(()=>genCase(S.prac.diff,S.prac.pat)));setTool('l1')}
   else if(m==='test'){S.labels=false;S.test=null;S.cur=null;S.ann=blankAnn();draw();setTool('l1');renderPanel()}
   else if(m==='real'){S.labels=false;S.realSaved=null;if(!(S.cur&&S.cur.set==='real')){S.cur=null;S.ann=blankAnn()}draw();setTool('cal');renderPanel()}
   else if(m==='auto'){S.autoOn=false;S.labels=true;if(!S.cur)loadCase(genCase('medium','any'));else renderPanel();setTool('pan')}
@@ -684,9 +697,9 @@ function act(a,d){
   if(a==='step-next'){S.step=Math.min(STEPS.length-1,S.step+1);setMsg(null);setTool(STEPS[S.step].tool);renderPanel()}
   else if(a==='step-prev'){S.step=Math.max(0,S.step-1);setMsg(null);setTool(STEPS[S.step].tool);renderPanel()}
   else if(a==='step-check'){setMsg(STEPS[S.step].check);renderPanel()}
-  else if(a==='learn-new'){S.step=0;loadCase(genCase('easy','any'));setTool('pan')}
+  else if(a==='learn-new'){S.step=0;loadCase(nextPractice(()=>genCase('easy','any')));setTool('pan')}
   else if(a==='submit'){const w=canSubmit();if(w){if(S.mode==='learn')setMsg(()=>{const x=canSubmit();return x?['warn',x]:null});else toast(w,'warn');renderPanel();return}const r=makeRecord();S.records.push(r);saveRecs();S.fbC=construction();S.fb=r;S.fbSig=fbSig();if(S.mode==='learn')setMsg(null);renderPanel()}
-  else if(a==='newgen'){loadCase(genCase(S.prac.diff,S.prac.pat));setTool('l1')}
+  else if(a==='newgen'){loadCase(nextPractice(()=>genCase(S.prac.diff,S.prac.pat)));setTool('l1')}
   else if(a==='libprac'){const ks=S.lib.filter(k=>k.set==='practice');loadCase(ks[Math.floor(Math.random()*ks.length)]);setTool('l1')}
   else if(a==='toggle-ref'){S.showRef=!S.showRef;draw();renderPanel()}
   else if(a==='toggle-tilt'){S.showTilt=!S.showTilt;renderPanel()}
@@ -698,7 +711,7 @@ function act(a,d){
   else if(a==='lib-open'){const k=S.lib.find(x=>x.id===d.id);if(k)loadCase(k)}
   else if(a==='lib-del'){const k=S.lib.find(x=>x.id===d.id);confirmDlg(L(`ลบเคส "${k.title}" ออกจากคลัง?`,`Remove "${k.title}" from the library?`),()=>{S.lib=S.lib.filter(x=>x!==k);saveLib();if(S.cur===k)loadCase(S.lib[0]||null);else renderPanel()})}
   else if(a==='lib-addgen'){const g=S.gen,seed=Math.floor(Math.random()*1e9),n=S.lib.filter(k=>k.set===g.set).length+1,k={id:g.set+'-'+seed,title:g.set[0].toUpperCase()+g.set.slice(1)+' '+n,set:g.set,kind:'phantom',params:{seed,pattern:g.pat,target:Math.max(10,Math.min(70,+g.ang||25)),second:g.pat==='DM'?Math.max(10,(+g.ang||25)-8):null,beta:.4,lean:+((Math.random()*2-1)*2).toFixed(2),pelvis:+((Math.random()*2-1)*2).toFixed(1),quality:g.q}};S.lib.push(k);saveLib();loadCase(k)}
-  else if(a==='lib-export')exportText('cobbmeasure-case-pack.json',JSON.stringify({app:'CobbMeasurePro-Edu',version:VERSION,created:new Date().toISOString(),cases:S.lib}),'application/json')
+  else if(a==='lib-export')exportText('cobbmeasure-case-pack.json',JSON.stringify({app:'CobbMeasurePro-Edu',version:VERSION,created:new Date().toISOString(),settings:{src:S.src},cases:S.lib}),'application/json')
   else if(a==='lib-reset')confirmDlg(L('คืนค่าคลังเริ่มต้น? เคสที่เพิ่มเองจะหายไป','Restore the default library? Cases you added will be removed.'),()=>{S.lib=defaultLib();saveLib();loadCase(S.lib[0])})
   else if(a==='r-save'){const m=meas();if(m.cobb==null||!m.uev||!m.lev){toast(L('วาดเส้น เลือกระดับ และพิมพ์ค่าที่อ่านได้ให้ครบก่อน','Draw the lines, select the levels and type your reading first'),'warn');return}const k=S.cur;k.ref=k.ref||{};k.ref[d.r]={cobb:m.cobb,uev:m.uev,lev:m.lev,lines:[S.ann.l1,S.ann.l2]};saveLib();S.ann=blankAnn();draw();renderPanel()}
   else if(a==='re-save'||a==='re-mine'){const k=S.cur,g=id=>$('#'+id).value,num=x=>x===''?null:parseFloat(x);
@@ -726,6 +739,7 @@ function act(a,d){
 }
 function field(f,el){
   if(['uev','lev','read','sevSel','c7read','c7side','pelread'].includes(f)){S.ann[f]=el.value;if(checkStale())renderPanel();return}
+  if(f==='src'){S.src=el.value==='random'?'random':'library';S.pracQ={};LS.set('cmp_src',S.src);renderPanel();return}
   if(f==='pdiff'){S.prac.diff=el.value;return}if(f==='ppat'){S.prac.pat=el.value;return}
   if(f==='code'){S.code=el.value.trim();LS.set('cmp_code',S.code);return}
   if(f==='gset'){S.gen.set=el.value;return}if(f==='gpat'){S.gen.pat=el.value;return}if(f==='gang'){S.gen.ang=+el.value;return}if(f==='gq'){S.gen.q=el.value;return}
@@ -733,7 +747,7 @@ function field(f,el){
   if(f==='incprac'){S.incPrac=el.checked;renderPanel();return}
   if(f==='realimg'||f==='autoimg'){const file=el.files[0];if(!file)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,2200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.realSaved=null;S.autoOn=false;loadCase({id:'real-'+Date.now(),title:file.name.replace(/\.[^.]+$/,'').slice(0,40),set:'real',kind:'image',img:c.toDataURL('image/jpeg',.9),w:c.width,h:c.height,ref:{}})};im.src=fr.result};fr.readAsDataURL(file);return}
   if(f==='upimg'){const file=el.files[0];if(!file)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const set=S.gen.set,n=S.lib.filter(k=>k.set===set).length+1,k={id:set+'-img-'+Date.now(),title:set[0].toUpperCase()+set.slice(1)+' '+n+' · '+file.name.replace(/\.[^.]+$/,'').slice(0,30),set,kind:'image',img:c.toDataURL('image/jpeg',.88),w:c.width,h:c.height,pattern:'',ref:{}};S.lib.push(k);saveLib();loadCase(k)};im.src=fr.result};fr.readAsDataURL(file);return}
-  if(f==='packfile'){const file=el.files[0];if(!file)return;file.text().then(t=>{const j=JSON.parse(t);if(!j||!Array.isArray(j.cases))throw 0;const ok=j.cases.filter(k=>k&&typeof k.id==='string'&&(k.kind==='phantom'&&k.params&&PAT[k.params.pattern]||k.kind==='image'&&/^data:image\//.test(k.img||'')));S.lib=ok.map(k=>({...k,id:String(k.id),title:String(k.title||k.id),set:['practice','pre','post','retention'].includes(k.set)?k.set:'practice'}));cache.clear();saveLib();toast(L(`นำเข้า ${S.lib.length} เคส`,`Imported ${S.lib.length} cases`),'ok');loadCase(S.lib[0]||null)}).catch(()=>toast(L('ไฟล์ไม่ใช่ case pack ที่ถูกต้อง','Not a valid case pack'),'bad'));return}
+  if(f==='packfile'){const file=el.files[0];if(!file)return;file.text().then(t=>{const j=JSON.parse(t);if(!j||!Array.isArray(j.cases))throw 0;const ok=j.cases.filter(k=>k&&typeof k.id==='string'&&(k.kind==='phantom'&&k.params&&PAT[k.params.pattern]||k.kind==='image'&&/^data:image\//.test(k.img||'')));S.lib=ok.map(k=>({...k,id:String(k.id),title:String(k.title||k.id),set:['practice','pre','post','retention'].includes(k.set)?k.set:'practice'}));if(j.settings&&['library','random'].includes(j.settings.src)){S.src=j.settings.src;LS.set('cmp_src',S.src)}S.pracQ={};cache.clear();saveLib();toast(L(`นำเข้า ${S.lib.length} เคส`,`Imported ${S.lib.length} cases`),'ok');loadCase(S.lib[0]||null)}).catch(()=>toast(L('ไฟล์ไม่ใช่ case pack ที่ถูกต้อง','Not a valid case pack'),'bad'));return}
   if(f==='csvfile'){Promise.all([...el.files].map(x=>x.text())).then(ts=>{let n=0;ts.forEach(t=>{const rs=parseCSV(t).filter(r=>'abs_err' in r);n+=rs.length;S.imported.push(...rs)});toast(L(`นำเข้า ${n} รายการ`,`Imported ${n} records`),'ok');renderPanel()});return}
 }
 function report(){const k=S.cur,m=meas();return[`CobbMeasure Pro Edu v${VERSION}`,`${L('เคส','Case')}: ${k?k.title:''}`,`Cobb angle (${L('วัดด้วย protractor','protractor reading')}): ${m.cobb==null?'—':m.cobb.toFixed(1)+'°'} (${m.uev||'?'}–${m.lev||'?'}) · ${SEVS[+S.ann.sevSel]||'—'}`,`Coronal balance (C7PL–CSVL): ${m.c7==null?'—':Math.abs(m.c7).toFixed(1)+' mm '+(m.c7side==='R'?L('ขวา','right'):m.c7side==='L'?L('ซ้าย','left'):'')}`,`${L('Pelvic obliquity: iliac crest height difference','Iliac crest height difference')}: ${m.pelmm==null?'—':m.pelmm.toFixed(1)+' mm'}`,`${L('คาลิเบรต','Calibration')}: ${calTxt()}`,L('ต้นแบบเพื่อการศึกษา ไม่ใช้เพื่อวินิจฉัย','Educational prototype, not for diagnosis')].join('\n')}
