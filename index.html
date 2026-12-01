@@ -213,7 +213,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const VERSION='2.1.4-edu';
+const VERSION='2.1.5-edu';
 const rd=x=>(x==null||x===''||isNaN(x))?'':Math.round(x*10)/10;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -435,8 +435,15 @@ cv.addEventListener('wheel',e=>{if(!S.cur)return;e.preventDefault();const r=cv.g
 function zoomAt(sx,sy,f){const v=S.v,ns=Math.min(25,Math.max(.1,v.s*f)),k=ns/v.s;v.ox=sx-(sx-v.ox)*k;v.oy=sy-(sy-v.oy)*k;v.s=ns;draw()}
 function nearestLevel(p){const o=caseImg(S.cur);if(!o||!o.m)return'';let b='',bd=1e9;for(const v of o.m.lv.slice(3)){const d=Math.hypot(v.x-p.x,v.y-p.y);if(d<bd){bd=d;b=v.name}}return b}
 function afterLine(k){const l=S.ann[k];if(k[0]==='l')snapQ(k==='l1'?'q1':'q2');if(k[0]==='l'&&S.cur.kind==='phantom'){const n=nearestLevel(mid(l));if(k==='l1')S.ann.uev=n;else S.ann.lev=n}
-  if(S.mode==='learn'&&k==='l1'&&S.step===3)S.stepMsg=null;after()}
-function after(){draw();renderPanel()}
+  if(S.mode==='learn'&&k==='l1'&&S.step===3)setMsg(null);after()}
+function setMsg(fn){S.stepMsgFn=fn||null;S.stepMsg=fn?fn():null}
+const fbSig=()=>{const A=S.ann;return JSON.stringify([A.l1,A.l2,A.q1,A.q2,A.prot,A.uev,A.lev,A.read,A.sevSel])};
+const realSig=()=>{const A=S.ann;return fbSig()+JSON.stringify([A.c7read,A.c7side,A.pelread,A.c7,A.s1,A.pl,S.ppm])};
+function checkStale(){if(S.mode==='real'&&S.realSaved&&S.realSig&&realSig()!==S.realSig){S.realSaved=null;S.realSig=null;toast(L('คุณแก้ผลการวัดหลังบันทึกแล้ว กด "บันทึกผลการวัด" อีกครั้ง','You changed the measurement after saving. Press Save measurement again.'),'warn');return true}
+  if(!S.fb||!S.fbSig||(S.mode!=='learn'&&S.mode!=='practice')||fbSig()===S.fbSig)return false;
+  S.fb=null;S.fbC=null;S.fbSig=null;const wf=()=>['warn',L('คุณแก้คำตอบหลังส่งแล้ว กด "ส่งคำตอบ" อีกครั้งเพื่อดูผลเทียบใหม่','You changed your answer after submitting. Press Submit again to see the updated comparison.')];
+  if(S.mode==='learn')setMsg(wf);else toast(wf()[1],'warn');return true}
+function after(){checkStale();draw();renderPanel()}
 function live(){}
 
 /* ---------- measurement ---------- */
@@ -477,7 +484,8 @@ function canSubmit(){const A=S.ann,m=meas();if(!A.l1||!A.l2)return L('ยัง�
 /* ---------- panel pieces ---------- */
 const opt=(sel,list=LEVELS)=>'<option value="">—</option>'+list.map(n=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('');
 function caseHead(){const k=S.cur;if(!k)return'';const setN={pre:'Pre',post:'Post',retention:'Retention',practice:L('ฝึก','Practice'),real:L('ภาพจริง','Real film')}[k.set]||k.set;
-  return`<div class="casehead"><div><b>${esc(k.title)}</b> <span class="badge">${esc(setN)}</span></div>${S.mode==='learn'?'':`<span class="timer" id="timer">0:00</span>`}</div>`}
+  const ttl=k.title&&/^(เคสจำลอง|Simulated case) #/.test(k.title)?k.title.replace(/^(เคสจำลอง|Simulated case)/,L('เคสจำลอง','Simulated case')):k.title;
+  return`<div class="casehead"><div><b>${esc(ttl)}</b> <span class="badge">${esc(setN)}</span></div>${S.mode==='learn'?'':`<span class="timer" id="timer">0:00</span>`}</div>`}
 function calForm(){if(S.ann.cal.length!==2)return'';return`<div class="card"><label class="f">${L('ความยาวจริงของวัตถุที่คลิก (mm)','Real length between the two points (mm)')}<input type="number" id="calmm" value="100" min="1" step="1"></label><button class="btn sm pri" data-act="cal-apply">${L('ใช้ค่านี้','Apply')}</button></div>`}
 function calTxt(){if(S.ppm)return S.ppm.toFixed(2)+' px/mm';return S.cur&&S.cur.kind==='phantom'?L('ยังไม่ได้ทำ (ใช้ค่ามาตรฐานของภาพจำลอง)','Not done (using simulated default)'):L('ยังไม่ได้ทำ','Not done')}
 function measBlock(){const A=S.ann,m=meas(),ph=S.cur&&S.cur.kind==='phantom',ck=(ok,x)=>`<li style="color:${ok?'var(--ok)':'var(--mute)'}">${ok?'✓':'○'} ${x}</li>`;
@@ -637,7 +645,7 @@ function pAuto(){const k=S.cur,ph=k&&k.kind==='phantom',g=geo(),R=ph?refOf(k):nu
   return h}
 
 /* ---------- actions ---------- */
-function loadCase(k){UNDO.length=0;S.cur=k;S.ann=blankAnn();S.ppm=null;S.start=Date.now();S.fb=null;S.showRef=false;S.stepMsg=null;S.tmsg=null;fit();renderPanel()}
+function loadCase(k){UNDO.length=0;S.cur=k;S.ann=blankAnn();S.ppm=null;S.start=Date.now();S.fb=null;S.showRef=false;setMsg(null);S.tmsg=null;fit();renderPanel()}
 function setTool(t){S.tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));cv.classList.toggle('pan',t==='pan');setHint()}
 function setHint(){const H={pan:L('ลากเพื่อเลื่อนภาพ · หมุนล้อเมาส์เพื่อซูม','Drag to pan · scroll to zoom'),l1:L('ลากตาม superior endplate ของ upper end vertebra หรือคลิกสองจุด','Drag along the superior endplate of the upper end vertebra, or click two points'),l2:L('ลากตาม inferior endplate ของ lower end vertebra หรือคลิกสองจุด','Drag along the inferior endplate of the lower end vertebra, or click two points'),q1:L('ลาก perpendicular line ออกจาก upper endplate line','Drag a perpendicular line from the upper endplate line'),q2:L('ลาก perpendicular line ออกจากเส้น endplate ล่าง','Drag a perpendicular line from the lower endplate line'),ruler:L('คลิกวางจุดเริ่ม (0) · ลากจุดปลายเพื่อหมุน ruler ดูดเข้าแนวราบหรือแนวดิ่งเมื่อใกล้','Click to place the 0 end · drag the far end to rotate; it snaps level or vertical when close'),prot:L('คลิกวางจุดศูนย์กลาง · ลากจุดกลมปลายฐานเพื่อหมุนและปรับขนาด','Click to place the centre · drag the round baseline handle to rotate and resize'),apex:L('คลิกจุดกึ่งกลางของ apical vertebra','Click the centre of the apical vertebra'),c7:L('คลิกจุดกึ่งกลางของ C7 vertebral body (ได้ C7 plumb line)','Click the centre of the C7 vertebral body (gives the C7 plumb line)'),s1:L('คลิกจุดกึ่งกลางของ S1 superior endplate (ได้ CSVL)','Click the midpoint of the S1 superior endplate (gives the CSVL)'),pl:L('คลิกวางเส้นแนวราบให้สัมผัสจุดสูงสุดของ iliac crest ทีละข้าง (2 เส้น) ลากจุดเพื่อปรับ','Click to place a horizontal line touching the top of each iliac crest (2 lines); drag the point to adjust'),cal:L('คลิกปลายสองด้านของวัตถุที่รู้ความยาว','Click both ends of an object of known length')};const h=$('#hint');h.textContent=S.cur?H[S.tool]:'';h.style.display=S.cur?'':'none'}
 /* ---------- instructor PIN (soft lock: keeps students out of references and data tools) ---------- */
@@ -661,11 +669,11 @@ function setMode(m){if(m==='instructor'&&!unlocked){requirePin(()=>setMode('inst
   $('#labBtn').setAttribute('aria-pressed',S.labels);$('#labBtn').style.display=m==='test'||m==='real'?'none':'';
   requestAnimationFrame(fit)}
 function act(a,d){
-  if(a==='step-next'){S.step=Math.min(STEPS.length-1,S.step+1);S.stepMsg=null;setTool(STEPS[S.step].tool);renderPanel()}
-  else if(a==='step-prev'){S.step=Math.max(0,S.step-1);S.stepMsg=null;setTool(STEPS[S.step].tool);renderPanel()}
-  else if(a==='step-check'){S.stepMsg=STEPS[S.step].check();renderPanel()}
+  if(a==='step-next'){S.step=Math.min(STEPS.length-1,S.step+1);setMsg(null);setTool(STEPS[S.step].tool);renderPanel()}
+  else if(a==='step-prev'){S.step=Math.max(0,S.step-1);setMsg(null);setTool(STEPS[S.step].tool);renderPanel()}
+  else if(a==='step-check'){setMsg(STEPS[S.step].check);renderPanel()}
   else if(a==='learn-new'){S.step=0;loadCase(genCase('easy','any'));setTool('pan')}
-  else if(a==='submit'){const w=canSubmit();if(w){if(S.mode==='learn')S.stepMsg=['warn',w];else toast(w,'warn');renderPanel();return}const r=makeRecord();S.records.push(r);saveRecs();S.fbC=construction();S.fb=r;renderPanel()}
+  else if(a==='submit'){const w=canSubmit();if(w){if(S.mode==='learn')setMsg(()=>{const x=canSubmit();return x?['warn',x]:null});else toast(w,'warn');renderPanel();return}const r=makeRecord();S.records.push(r);saveRecs();S.fbC=construction();S.fb=r;S.fbSig=fbSig();if(S.mode==='learn')setMsg(null);renderPanel()}
   else if(a==='newgen'){loadCase(genCase(S.prac.diff,S.prac.pat));setTool('l1')}
   else if(a==='libprac'){const ks=S.lib.filter(k=>k.set==='practice');loadCase(ks[Math.floor(Math.random()*ks.length)]);setTool('l1')}
   else if(a==='toggle-ref'){S.showRef=!S.showRef;draw();renderPanel()}
@@ -686,13 +694,13 @@ function act(a,d){
   else if(a==='lock')lockInstructor()
   else if(a==='rec-clear')requirePin(()=>confirmDlg(L('ลบผลการวัดทั้งหมดในเบราว์เซอร์นี้? ควรส่งออก CSV ก่อน','Delete every record in this browser? Export the CSV first.'),()=>{S.records=[];saveRecs();renderPanel()}))
   else if(a==='imp-clear'){S.imported=[];renderPanel()}
-  else if(a==='real-save'){const w=canSubmit();if(w){toast(w,'warn');return}const r=makeRecord();S.records.push(r);saveRecs();S.realSaved=r;renderPanel()}
+  else if(a==='real-save'){const w=canSubmit();if(w){toast(w,'warn');return}const r=makeRecord();S.records.push(r);saveRecs();S.realSaved=r;S.realSig=realSig();renderPanel()}
   else if(a==='to-auto'){setMode('auto')}
   else if(a==='auto-run'){S.autoOn=!S.autoOn;draw();renderPanel()}
   else if(a==='auto-sim'){S.autoOn=false;loadCase(genCase('medium','any'))}
 }
 function field(f,el){
-  if(['uev','lev','read','sevSel','c7read','c7side','pelread'].includes(f)){S.ann[f]=el.value;return}
+  if(['uev','lev','read','sevSel','c7read','c7side','pelread'].includes(f)){S.ann[f]=el.value;if(checkStale())renderPanel();return}
   if(f==='pdiff'){S.prac.diff=el.value;return}if(f==='ppat'){S.prac.pat=el.value;return}
   if(f==='code'){S.code=el.value.trim();LS.set('cmp_code',S.code);return}
   if(f==='gset'){S.gen.set=el.value;return}if(f==='gpat'){S.gen.pat=el.value;return}if(f==='gang'){S.gen.ang=+el.value;return}if(f==='gq'){S.gen.q=el.value;return}
@@ -725,7 +733,7 @@ function toast(msg,kind){const el=document.createElement('div');el.className='ms
 function tick(){const t=$('#timer');if(t&&S.cur){const s=Math.floor((Date.now()-S.start)/1000);t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}}
 const timerId=setInterval(()=>{if(!S.fb)tick()},1000);
 function applyLang(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-th]').forEach(el=>{el.textContent=S.lang==='th'?el.dataset.th:el.dataset.en});$('#lang').textContent=S.lang==='th'?'TH · EN':'EN · TH'}
-$('#lang').addEventListener('click',()=>{S.lang=S.lang==='th'?'en':'th';LS.set('cmp_lang',S.lang);applyLang();renderPanel();draw()});
+$('#lang').addEventListener('click',()=>{S.lang=S.lang==='th'?'en':'th';LS.set('cmp_lang',S.lang);applyLang();if(S.stepMsgFn)S.stepMsg=S.stepMsgFn();if(S.tmsg)S.tmsg=canSubmit();renderPanel();draw()});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
 function viewCtl(e){const b=e.target.closest('button');if(!b)return;if(b.dataset.tool){setTool(b.dataset.tool);return}const v=b.dataset.v,W=cv.clientWidth,H=cv.clientHeight;if(!v)return;
   if(v==='zin')zoomAt(W/2,H/2,1.25);else if(v==='zout')zoomAt(W/2,H/2,.8);else if(v==='fit')fit();
