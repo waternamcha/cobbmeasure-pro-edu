@@ -213,7 +213,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const VERSION='2.1.5-edu';
+const VERSION='2.1.6-edu';
 const rd=x=>(x==null||x===''||isNaN(x))?'':Math.round(x*10)/10;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
@@ -324,8 +324,13 @@ function displaySrc(o){if(S.br===100&&S.ct===100&&!S.inv)return o.src;if(o.src i
   const c=document.createElement('canvas');c.width=o.w;c.height=o.h;const x=c.getContext('2d');x.drawImage(o.src,0,0,o.w,o.h);const id=x.getImageData(0,0,o.w,o.h),d=id.data,b=S.br/100,k=S.ct/100;
   for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++){let v=(d[i+j]*b-128)*k+128;if(S.inv)v=255-v;d[i+j]=v}
   x.putImageData(id,0,0);o.adj=c;o.adjKey=key;return c}
+const regionOf=n=>n==='T12'||n==='L1'?'thoracolumbar':n[0]==='L'?'lumbar':n[0]==='C'||n==='T1'?'cervicothoracic':'thoracic';
 function refOf(k){if(!k)return null;
-  if(k.kind==='phantom'){const m=caseImg(k).m,M=m.major;if(!M)return null;return{cobb:M.cobb,uev:NAMES[M.u],lev:NAMES[M.l],apex:NAMES[M.apex],region:M.region,side:M.side,lines:[endLine(m.lv[M.u],true),endLine(m.lv[M.l],false)],c7:m.c7mm,pel:Math.abs(m.pelvis),pelmm:(()=>{const c=crestPts(m);return Math.abs(c[0].y-c[1].y)/PPM})(),curves:m.curves,m}}
+  if(k.kind==='phantom'){const m=caseImg(k).m,M=m.major;if(!M)return null;const B={cobb:M.cobb,uev:NAMES[M.u],lev:NAMES[M.l],apex:NAMES[M.apex],region:M.region,side:M.side,lines:[endLine(m.lv[M.u],true),endLine(m.lv[M.l],false)],c7:m.c7mm,pel:Math.abs(m.pelvis),pelmm:(()=>{const c=crestPts(m);return Math.abs(c[0].y-c[1].y)/PPM})(),curves:m.curves,m};
+    const E=k.refEdit;if(!E)return B;const R={...B,edited:true};
+    if(E.cobb!=null)R.cobb=E.cobb;if(E.uev)R.uev=E.uev;if(E.lev)R.lev=E.lev;if(E.c7!=null)R.c7=E.c7;if(E.pelmm!=null)R.pelmm=E.pelmm;
+    if(E.apex){R.apex=E.apex;R.region=regionOf(E.apex)}
+    R.lines=[endLine(m.lv[ix(R.uev)],true),endLine(m.lv[ix(R.lev)],false)];return R}
   const R=k.ref||{},a=R.r1,b=R.r2;if(!a&&!b)return null;const C=R.cons;
   const cobb=C&&C.cobb!=null?C.cobb:[a?.cobb,b?.cobb].filter(x=>x!=null).reduce((s,x,i,arr)=>s+x/arr.length,0);
   return{cobb,uev:C?.uev||a?.uev||b?.uev,lev:C?.lev||a?.lev||b?.lev,lines:a?.lines||b?.lines||null,disagree:!!(a&&b&&(Math.abs(a.cobb-b.cobb)>5||a.uev!==b.uev||a.lev!==b.lev)),region:k.region}}
@@ -577,7 +582,14 @@ function pInstructor(){const k=S.cur,sets=['practice','pre','post','retention'],
   <div class="btns"><button class="btn sm" data-act="r-save" data-r="r1">${L('บันทึกเป็นผู้ประเมิน 1','Save as assessor 1')}</button><button class="btn sm" data-act="r-save" data-r="r2">${L('บันทึกเป็นผู้ประเมิน 2','Save as assessor 2')}</button></div>
   ${R&&R.disagree?`<div class="msg warn">${L('ผู้ประเมินต่างกันเกิน 5° หรือเลือกระดับไม่ตรงกัน ให้หาข้อสรุปร่วมแล้วใส่ค่า consensus','Assessors differ by more than 5° or chose different levels. Agree a consensus and enter it.')}</div><div class="row3"><label class="f">Cobb<input type="number" step="0.1" id="cc" value="${Rf.cons?.cobb??''}"></label><label class="f">UEV<select id="cu">${opt(Rf.cons?.uev)}</select></label><label class="f">LEV<select id="cl">${opt(Rf.cons?.lev)}</select></label></div><button class="btn sm pri" data-act="cons-save">${L('บันทึก consensus','Save consensus')}</button>`:''}
   <div class="row2" style="margin-top:10px"><label class="f">${L('รูปแบบโค้ง (ใช้จับคู่ชุดภาพ)','Curve pattern (for set pairing)')}<select data-f="kpat"><option value="">—</option>${Object.keys(PAT).map(p=>`<option value="${p}" ${k.pattern===p?'selected':''}>${esc(patName(p))}</option>`).join('')}</select></label><label class="f">${L('ชุด','Set')}<select data-f="kset">${sets.map(s=>`<option ${k.set===s?'selected':''}>${s}</option>`).join('')}</select></label></div></div>`}
-  else if(k&&R)refEd=`<div class="card"><b>${esc(k.title)}</b><dl class="kv"><dt>${L('ค่าอ้างอิง (คำนวณจากแบบจำลอง)','Reference (computed from model)')}</dt><dd>${rd(R.cobb)}° ${esc(R.uev)}–${esc(R.lev)}</dd><dt>Apical vertebra</dt><dd>${esc(R.apex)} · ${esc(R.region)}</dd><dt>Coronal balance (C7PL–CSVL)</dt><dd>${Math.abs(R.c7).toFixed(1)} mm</dd><dt>Pelvic obliquity</dt><dd>${R.pel.toFixed(1)}°</dd></dl><button class="btn sm" data-act="toggle-ref">${S.showRef?L('ซ่อนเส้นอ้างอิง','Hide reference'):L('แสดงเส้นอ้างอิง','Show reference')}</button></div>`;
+  else if(k&&R){const B=refOf({...k,refEdit:null}),E=k.refEdit||{},v=(x,d=1)=>x==null?'':(+x).toFixed(d),m=meas();
+    refEd=`<div class="card"><h3 style="margin-top:0">${L('ค่าอ้างอิง (เฉลย) ของเคสนี้','Reference (answer key) for this case')} ${R.edited?`<span class="badge">${L('แก้โดยอาจารย์','Edited by instructor')}</span>`:''}</h3>
+  <p class="note">${L('ค่าเริ่มต้นคำนวณจากโมเดลภาพจำลอง แก้ได้ถ้าเห็นว่าควรเป็นค่าอื่น ค่าที่บันทึกจะใช้ในเฉลยของโหมดเรียน ฝึก และทดสอบ รวมถึงเส้นอ้างอิงบนภาพและ case pack','Defaults come from the simulated-film model. Change them if you judge otherwise; saved values are used for feedback in Learn, Practice and Test, the reference lines on the image and the case pack.')}</p>
+  <div class="row3"><label class="f">Apex<select id="re-apex">${opt(R.apex)}</select></label><label class="f">UEV<select id="re-uev">${opt(R.uev)}</select></label><label class="f">LEV<select id="re-lev">${opt(R.lev)}</select></label></div>
+  <div class="row3"><label class="f">Cobb angle (°)<input type="number" id="re-cobb" step="0.5" min="0" max="120" value="${v(R.cobb)}"></label><label class="f">C7PL–CSVL (mm)<input type="number" id="re-c7" step="0.5" min="0" max="200" value="${v(Math.abs(R.c7))}"></label><label class="f">${L('ด้านของ C7PL','C7PL side')}<select id="re-c7side"><option value="R" ${R.c7>0?'selected':''}>${L('ขวา','Right')}</option><option value="L" ${R.c7<=0?'selected':''}>${L('ซ้าย','Left')}</option></select></label></div>
+  <label class="f">${L('Pelvic obliquity: ความต่างระดับ iliac crest (mm)','Pelvic obliquity: iliac crest height difference (mm)')}<input type="number" id="re-pel" step="0.5" min="0" max="100" value="${v(R.pelmm)}"></label>
+  <p class="note">${L('ค่าจากโมเดล','Model values')}: Apex ${esc(B.apex)} · ${esc(B.uev)}–${esc(B.lev)} · ${v(B.cobb)}° · C7PL–CSVL ${v(Math.abs(B.c7))} mm · ${L('เชิงกราน','pelvis')} ${v(B.pelmm)} mm</p>
+  <div class="btns"><button class="btn sm pri" data-act="re-save">${L('บันทึกค่าอ้างอิง','Save reference')}</button>${m.cobb!=null&&m.uev&&m.lev?`<button class="btn sm" data-act="re-mine">${L('ใช้ค่าที่ฉันวัดบนภาพ','Use my measurement on screen')}</button>`:''}${R.edited?`<button class="btn sm" data-act="re-reset">${L('คืนค่าจากโมเดล','Reset to model values')}</button>`:''}<button class="btn sm" data-act="toggle-ref">${S.showRef?L('ซ่อนเส้นอ้างอิง','Hide reference'):L('แสดงเส้นอ้างอิง','Show reference')}</button></div></div>`}
   return`<div class="casehead"><h2>${L('โหมดอาจารย์','Instructor')}</h2><button class="btn sm" data-act="lock">${L('ล็อกโหมดอาจารย์','Lock instructor mode')}</button></div><p class="note">${L('จัดคลังเคส ใส่ค่าอ้างอิง ตรวจความเท่าเทียมของชุด pre/post/retention และแจกเป็น case pack','Manage cases, enter references, check pre/post/retention equivalence, and share a case pack.')}</p>${refEd}
   <div class="card"><h3 style="margin-top:0">${L('เพิ่มภาพเอกซเรย์ (จาก dataset สาธารณะที่ไม่ระบุตัวตน)','Add a radiograph (from a de-identified public dataset)')}</h3><p class="note">${L('ภาพประมวลผลในเบราว์เซอร์นี้เท่านั้น ไม่ถูกส่งออกไปที่ใด ห้ามใช้ภาพจาก PACS หรือภาพที่ระบุตัวผู้ป่วยได้','Images are processed only in this browser and are not sent anywhere. Do not use PACS or identifiable images.')}</p>
   <label class="f">${L('ชุด','Set')}<select data-f="gset">${sets.map(s=>`<option ${S.gen.set===s?'selected':''}>${s}</option>`).join('')}</select></label><label class="btn" style="display:inline-flex;align-items:center">${L('เลือกไฟล์ภาพ','Choose image')}<input type="file" accept="image/*" data-f="upimg" hidden></label>
@@ -689,6 +701,19 @@ function act(a,d){
   else if(a==='lib-export')exportText('cobbmeasure-case-pack.json',JSON.stringify({app:'CobbMeasurePro-Edu',version:VERSION,created:new Date().toISOString(),cases:S.lib}),'application/json')
   else if(a==='lib-reset')confirmDlg(L('คืนค่าคลังเริ่มต้น? เคสที่เพิ่มเองจะหายไป','Restore the default library? Cases you added will be removed.'),()=>{S.lib=defaultLib();saveLib();loadCase(S.lib[0])})
   else if(a==='r-save'){const m=meas();if(m.cobb==null||!m.uev||!m.lev){toast(L('วาดเส้น เลือกระดับ และพิมพ์ค่าที่อ่านได้ให้ครบก่อน','Draw the lines, select the levels and type your reading first'),'warn');return}const k=S.cur;k.ref=k.ref||{};k.ref[d.r]={cobb:m.cobb,uev:m.uev,lev:m.lev,lines:[S.ann.l1,S.ann.l2]};saveLib();S.ann=blankAnn();draw();renderPanel()}
+  else if(a==='re-save'||a==='re-mine'){const k=S.cur,g=id=>$('#'+id).value,num=x=>x===''?null:parseFloat(x);
+    let E={apex:g('re-apex'),uev:g('re-uev'),lev:g('re-lev'),cobb:num(g('re-cobb')),c7:num(g('re-c7')),pelmm:num(g('re-pel'))};
+    if(a==='re-mine'){const m=meas();E={...E,uev:m.uev,lev:m.lev,cobb:m.cobb}}
+    if(E.c7!=null)E.c7=Math.abs(E.c7)*(g('re-c7side')==='R'?1:-1);
+    const li=n=>LEVELS.indexOf(n),bad=[];
+    if(!E.uev||!E.lev||li(E.uev)>=li(E.lev))bad.push(L('Upper end vertebra ต้องอยู่เหนือ lower end vertebra','The upper end vertebra must be above the lower one'));
+    if(E.apex&&E.uev&&E.lev&&(li(E.apex)<li(E.uev)||li(E.apex)>li(E.lev)))bad.push(L('Apical vertebra ต้องอยู่ระหว่าง end vertebrae','The apical vertebra must lie between the end vertebrae'));
+    if(E.cobb==null||isNaN(E.cobb)||E.cobb<0||E.cobb>120)bad.push(L('Cobb angle ต้องอยู่ระหว่าง 0–120°','Cobb angle must be 0–120°'));
+    if(E.c7!=null&&(isNaN(E.c7)||Math.abs(E.c7)>200))bad.push(L('C7PL–CSVL ต้องอยู่ระหว่าง 0–200 mm','C7PL–CSVL must be 0–200 mm'));
+    if(E.pelmm!=null&&(isNaN(E.pelmm)||E.pelmm<0||E.pelmm>100))bad.push(L('Pelvic obliquity ต้องอยู่ระหว่าง 0–100 mm','Pelvic obliquity must be 0–100 mm'));
+    if(bad.length){toast(bad[0],'warn');return}
+    k.refEdit=E;saveLib();draw();renderPanel();toast(L('บันทึกค่าอ้างอิงแล้ว','Reference saved'),'ok')}
+  else if(a==='re-reset'){confirmDlg(L('คืนค่าอ้างอิงจากโมเดล? ค่าที่แก้ไว้จะหายไป','Reset to the model values? Your edits will be lost.'),()=>{delete S.cur.refEdit;saveLib();draw();renderPanel()})}
   else if(a==='cons-save'){const k=S.cur;k.ref.cons={cobb:parseFloat($('#cc').value),uev:$('#cu').value,lev:$('#cl').value};if(isNaN(k.ref.cons.cobb))k.ref.cons.cobb=null;saveLib();renderPanel()}
   else if(a==='rec-export'){if(!S.records.length){toast(L('ยังไม่มีข้อมูล','No records yet'),'warn');return}exportText(`cobbmeasure-results-${(S.code||'local').replace(/[^\w-]/g,'')}-${new Date().toISOString().slice(0,10)}.csv`,toCSV(S.records),'text/csv')}
   else if(a==='lock')lockInstructor()
